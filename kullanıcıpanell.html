@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evim · Müşteri Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#F5F6FB;
+  --bg-alt:#ECEEF7;
+  --ink:#12131A;
+  --ink-soft:#5B5E70;
+  --ink-faint:#9497A8;
+  --primary:#453DF0;
+  --primary-2:#6C63FF;
+  --primary-soft:#ECEBFE;
+  --amber:#FF8A3D;
+  --amber-soft:#FFF1E4;
+  --green:#17B26A;
+  --green-soft:#E7F8EF;
+  --rose:#FF5A6E;
+  --rose-soft:#FFEBEE;
+  --glass:rgba(255,255,255,.68);
+  --glass-strong:rgba(255,255,255,.86);
+  --glass-border:rgba(255,255,255,.9);
+  --navy:#0B0E1A;
+  --navy-2:#151A2E;
+  --shadow-sm: 0 2px 10px rgba(20,22,40,.06);
+  --shadow-md: 0 10px 30px rgba(20,22,40,.10);
+  --shadow-lg: 0 25px 60px rgba(20,22,40,.16);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:
+    radial-gradient(1200px 600px at 8% -10%, #E4E1FF 0%, transparent 60%),
+    radial-gradient(1000px 500px at 95% 5%, #D9FBF0 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{display:block;}
+button{font-family:inherit; cursor:pointer;}
+a{color:inherit; text-decoration:none;}
+.container{max-width:1240px; margin:0 auto; padding:0 32px;}
+@media(max-width:640px){.container{padding:0 18px;}}
+
+h1,h2,h3{font-family:var(--font-display); letter-spacing:-0.02em;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--primary); font-weight:700; display:flex; align-items:center; gap:8px;
+}
+.eyebrow::before{content:''; width:16px; height:2px; background:var(--primary); border-radius:2px;}
+
+.glass{
+  background:var(--glass);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow-sm);
+}
+.card{
+  background:var(--glass-strong);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+}
+.card:hover{transform:translateY(-4px); box-shadow:var(--shadow-md);}
+
+::selection{background:var(--primary); color:#fff;}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:rgba(69,61,240,.25); border-radius:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+
+/* ============ HEADER ============ */
+header.topbar{
+  position:sticky; top:0; z-index:500;
+  background:rgba(245,246,251,.72);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.6);
+}
+.topbar-inner{
+  max-width:1240px; margin:0 auto; padding:14px 32px;
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+}
+.logo{
+  display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:800; font-size:20px;
+}
+.logo .mark{
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px;
+  box-shadow:0 6px 16px rgba(69,61,240,.35);
+}
+nav.main-nav{display:flex; gap:4px; background:rgba(255,255,255,.5); padding:5px; border-radius:14px; border:1px solid rgba(255,255,255,.7);}
+nav.main-nav a{
+  padding:9px 16px; border-radius:10px; font-size:14px; font-weight:600; color:var(--ink-soft);
+  transition:.25s;
+}
+nav.main-nav a.active, nav.main-nav a:hover{background:#fff; color:var(--ink); box-shadow:var(--shadow-sm);}
+
+.topbar-right{display:flex; align-items:center; gap:8px;}
+.icon-btn{
+  position:relative; width:40px; height:40px; border-radius:12px; border:1px solid rgba(255,255,255,.7);
+  background:rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center;
+  transition:.2s; color:var(--ink);
+}
+.icon-btn:hover{background:#fff; transform:translateY(-2px); box-shadow:var(--shadow-sm);}
+.icon-btn svg{width:19px; height:19px;}
+.badge-dot{
+  position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:50%;
+  background:var(--rose); border:2px solid #fff;
+}
+.ai-pill-btn{
+  display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:12px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff; font-weight:700; font-size:13px;
+  border:none; box-shadow:0 6px 16px rgba(69,61,240,.3); transition:.2s;
+}
+.ai-pill-btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(69,61,240,.4);}
+
+.user-chip{
+  display:flex; align-items:center; gap:8px; padding:5px 10px 5px 5px; border-radius:14px;
+  background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.7); cursor:pointer; transition:.2s;
+}
+.user-chip:hover{background:#fff;}
+.avatar{
+  width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#FFB08A,#FF7A9C);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px;
+}
+.user-chip .welcome{font-size:12px; line-height:1.2;}
+.user-chip .welcome b{font-size:13px; display:block;}
+.hamburger{
+  display:none; width:40px; height:40px; border-radius:12px; border:1px solid rgba(255,255,255,.7);
+  background:rgba(255,255,255,.55); align-items:center; justify-content:center; color:var(--ink); transition:.2s; flex-shrink:0;
+}
+.hamburger:hover{background:#fff; transform:translateY(-2px); box-shadow:var(--shadow-sm);}
+.hamburger svg{width:19px; height:19px;}
+
+@media(max-width:980px){
+  nav.main-nav{display:none;}
+  .hamburger{display:flex;}
+  .user-chip .welcome{display:none;}
+}
+@media(max-width:640px){
+  .icon-btn.hide-mobile{display:none;}
+  .ai-pill-btn span{display:none;}
+}
+
+/* ============ HERO ============ */
+.hero{padding:64px 0 40px; position:relative;}
+.hero-grid{display:grid; grid-template-columns:1.3fr .9fr; gap:48px; align-items:center;}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;} }
+
+.hero h1{font-size:42px; font-weight:800; line-height:1.1; margin-bottom:10px;}
+.hero h1 .wave{display:inline-block; animation:wave 2.4s ease-in-out infinite;}
+@keyframes wave{0%,100%{transform:rotate(0);} 15%{transform:rotate(18deg);} 30%{transform:rotate(-10deg);} 45%{transform:rotate(14deg);} 60%{transform:rotate(0);}}
+.hero p.sub{font-size:16px; color:var(--ink-soft); margin-bottom:28px; max-width:520px;}
+
+.ai-box{
+  border-radius:24px; padding:8px; background:var(--glass-strong);
+  border:1px solid rgba(255,255,255,.8); box-shadow:var(--shadow-md);
+}
+.ai-box-input{
+  display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:18px; background:#fff;
+}
+.ai-box-input .orb-mini{
+  width:34px; height:34px; border-radius:50%; flex-shrink:0;
+  background:conic-gradient(from 0deg, var(--primary), var(--primary-2), var(--amber), var(--primary));
+  animation:spin 6s linear infinite;
+  display:flex;align-items:center;justify-content:center;
+}
+.ai-box-input .orb-mini::after{content:''; width:22px; height:22px; border-radius:50%; background:#fff;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-box-input input{
+  flex:1; border:none; outline:none; font-size:15px; font-family:var(--font-body); background:transparent;
+}
+.ai-box-input button.send{
+  width:38px; height:38px; border-radius:12px; border:none; background:var(--primary); color:#fff;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:.2s;
+}
+.ai-box-input button.send:hover{background:var(--primary-2); transform:scale(1.06);}
+.ai-mic-btn{
+  width:38px; height:38px; border-radius:12px; border:1px solid #eee; background:#fafaff; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; color:var(--primary); transition:.2s;
+}
+.ai-mic-btn:hover{background:var(--primary-soft);}
+.ai-suggestions{display:flex; flex-wrap:wrap; gap:8px; padding:12px 10px 6px;}
+.ai-suggestions button{
+  font-size:12.5px; padding:7px 12px; border-radius:20px; border:1px solid rgba(69,61,240,.18);
+  background:rgba(69,61,240,.05); color:var(--primary); font-weight:600; transition:.2s;
+}
+.ai-suggestions button:hover{background:var(--primary); color:#fff;}
+
+/* Home Pulse signature element */
+.pulse-wrap{display:flex; flex-direction:column; align-items:center; gap:14px; position:relative;}
+.pulse-ring-holder{position:relative; width:260px; height:260px;}
+.pulse-ring-holder svg{width:100%; height:100%; transform:rotate(-90deg);}
+.pulse-bg{fill:none; stroke:rgba(69,61,240,.08); stroke-width:14;}
+.pulse-fg{fill:none; stroke:url(#pulseGrad); stroke-width:14; stroke-linecap:round; stroke-dasharray:660; stroke-dashoffset:660; animation:pulseFill 1.8s cubic-bezier(.2,.9,.2,1) .3s forwards;}
+@keyframes pulseFill{to{stroke-dashoffset:calc(660 - (660*0.86));}}
+.pulse-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+.pulse-center .num{font-family:var(--font-display); font-size:44px; font-weight:800; background:linear-gradient(135deg,var(--primary),var(--primary-2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.pulse-center .lbl{font-size:12px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+.orbit{position:absolute; inset:0; animation:orbit 22s linear infinite;}
+.orbit.slow{animation-duration:34s; animation-direction:reverse;}
+@keyframes orbit{to{transform:rotate(360deg);}}
+.orbit .device{
+  position:absolute; width:38px; height:38px; border-radius:12px; background:#fff; box-shadow:var(--shadow-sm);
+  display:flex; align-items:center; justify-content:center; font-size:17px; border:1px solid rgba(255,255,255,.9);
+}
+.orbit .device{animation:counter-orbit 22s linear infinite;}
+.orbit.slow .device{animation-duration:34s; animation-direction:reverse;}
+@keyframes counter-orbit{to{transform:rotate(-360deg);}}
+.pulse-caption{font-size:13px; color:var(--ink-soft); text-align:center; max-width:220px;}
+.pulse-caption b{color:var(--ink);}
+
+/* ============ SECTION HEADINGS ============ */
+.section{padding:36px 0;}
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:20px; gap:12px; flex-wrap:wrap;}
+.section-head h2{font-size:23px; font-weight:700;}
+.section-head .see-all{font-size:13px; font-weight:700; color:var(--primary); display:flex; align-items:center; gap:4px;}
+
+/* ============ QUICK SERVICES ============ */
+.services-scroll{display:grid; grid-template-columns:repeat(6,1fr); gap:14px;}
+@media(max-width:980px){.services-scroll{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:520px){.services-scroll{grid-template-columns:repeat(2,1fr);}}
+.service-card{
+  padding:20px 14px; text-align:center; cursor:pointer; border-radius:18px;
+}
+.service-card .ico{
+  width:52px; height:52px; margin:0 auto 10px; border-radius:16px; font-size:24px;
+  display:flex; align-items:center; justify-content:center; background:var(--primary-soft);
+  transition:.3s;
+}
+.service-card:hover .ico{background:var(--primary); transform:scale(1.08) rotate(-4deg);}
+.service-card span{font-size:13px; font-weight:600;}
+
+/* ============ GENERIC GRID CARDS ============ */
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+.grid-2{display:grid; grid-template-columns:1.2fr .8fr; gap:18px;}
+@media(max-width:900px){.grid-3{grid-template-columns:1fr 1fr;} .grid-2{grid-template-columns:1fr;}}
+@media(max-width:640px){.grid-3{grid-template-columns:1fr;}}
+
+.req-card{padding:18px; display:flex; flex-direction:column; gap:10px;}
+.req-card .top{display:flex; justify-content:space-between; align-items:flex-start;}
+.req-card .top h4{font-size:15px; font-weight:700;}
+.req-card .top span.date{font-size:12px; color:var(--ink-faint);}
+.status-pill{font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;}
+.status-pill.done{background:var(--green-soft); color:var(--green);}
+.status-pill.live{background:var(--amber-soft); color:var(--amber);}
+.status-pill.wait{background:var(--primary-soft); color:var(--primary);}
+.stars{color:#FFB020; font-size:14px; letter-spacing:2px;}
+.req-card .foot{display:flex; gap:8px;}
+.mini-btn{
+  flex:1; font-size:12.5px; font-weight:700; padding:9px; border-radius:10px; border:1px solid rgba(0,0,0,.06);
+  background:#fff; color:var(--ink); transition:.2s; text-align:center;
+}
+.mini-btn:hover{background:var(--ink); color:#fff;}
+.mini-btn.primary{background:var(--primary); color:#fff; border-color:var(--primary);}
+.mini-btn.primary:hover{background:var(--primary-2);}
+
+/* ============ MAP / MASTERS ============ */
+.map-wrap{
+  border-radius:24px; overflow:hidden; position:relative; height:340px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(69,61,240,.15), transparent 45%),
+    radial-gradient(circle at 70% 70%, rgba(23,177,106,.12), transparent 45%),
+    linear-gradient(160deg,#e9ecf7,#dfe3f3);
+  border:1px solid rgba(255,255,255,.7); box-shadow:var(--shadow-sm);
+}
+.map-grid-lines{position:absolute; inset:0; background-image:linear-gradient(rgba(69,61,240,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(69,61,240,.06) 1px, transparent 1px); background-size:38px 38px;}
+.pin{
+  position:absolute; width:40px; height:40px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+  background:var(--primary); box-shadow:0 6px 14px rgba(69,61,240,.4); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:.2s;
+}
+.pin:hover{transform:rotate(-45deg) scale(1.1);}
+.pin span{transform:rotate(45deg); font-size:16px;}
+.pin.me{background:var(--ink); }
+.masters-list{display:flex; flex-direction:column; gap:10px;}
+.master-row{display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px;}
+.master-row .av{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#FFD98A,#FF9F7A); display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;}
+.master-row .info{flex:1;}
+.master-row .info h5{font-size:14px; font-weight:700;}
+.master-row .info small{font-size:12px; color:var(--ink-faint);}
+.master-row .eta{font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--green); text-align:right;}
+
+/* ============ AI RECOMMENDATIONS ============ */
+.reco-card{padding:20px; display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden;}
+.reco-card::before{content:''; position:absolute; top:-40px; right:-40px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle, rgba(255,138,61,.18), transparent 70%);}
+.reco-card .tag{font-size:11px; font-weight:700; color:var(--amber); background:var(--amber-soft); padding:4px 10px; border-radius:20px; width:fit-content;}
+.reco-card p{font-size:14.5px; font-weight:600; line-height:1.4;}
+
+/* ============ ONGOING JOB (uber style) ============ */
+.tracking-card{
+  border-radius:28px; overflow:hidden; background:var(--navy); color:#fff; box-shadow:var(--shadow-lg);
+  display:grid; grid-template-columns:1.1fr .9fr;
+}
+@media(max-width:800px){.tracking-card{grid-template-columns:1fr;}}
+.tracking-map{position:relative; min-height:280px; background:
+  radial-gradient(circle at 40% 60%, rgba(69,61,240,.4), transparent 50%),
+  linear-gradient(160deg,#12172b,#0b0e1a);}
+.tracking-map .road{position:absolute; border-top:3px dashed rgba(255,255,255,.25);}
+.tracking-map .moving-pin{
+  position:absolute; width:44px; height:44px; border-radius:50%; background:var(--primary);
+  display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 8px rgba(69,61,240,.25);
+  animation:drivemove 6s ease-in-out infinite;
+}
+@keyframes drivemove{0%{left:12%; top:70%;} 50%{left:55%; top:35%;} 100%{left:82%; top:20%;}}
+.tracking-map .home-pin{position:absolute; right:10%; top:15%; width:40px; height:40px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;}
+.tracking-info{padding:26px; display:flex; flex-direction:column; gap:16px;}
+.tracking-info .eta-big{font-family:var(--font-mono); font-size:38px; font-weight:700;}
+.tracking-info .eta-big span{font-size:14px; color:rgba(255,255,255,.55); font-weight:500; font-family:var(--font-body);}
+.tech-row{display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.06); padding:12px; border-radius:16px;}
+.tech-row .av{width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#FFD98A,#FF9F7A); display:flex; align-items:center; justify-content:center; font-weight:700;}
+.tech-row .info{flex:1;}
+.tech-row .info h5{font-size:14px;}
+.tech-row .info small{color:rgba(255,255,255,.55); font-size:12px;}
+.tracking-actions{display:flex; gap:10px;}
+.tracking-actions button{
+  flex:1; padding:12px; border-radius:14px; border:none; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; transition:.2s;
+}
+.tracking-actions .call{background:var(--green); color:#fff;}
+.tracking-actions .msg{background:rgba(255,255,255,.12); color:#fff;}
+.tracking-actions .cancel{background:rgba(255,90,110,.15); color:var(--rose);}
+.tracking-actions button:hover{filter:brightness(1.1); transform:translateY(-2px);}
+
+/* ============ FAVORITES / PREVIOUS ============ */
+.fav-card, .prev-card{padding:16px; display:flex; align-items:center; gap:12px;}
+.fav-card .logo-sq, .prev-card .logo-sq{width:46px; height:46px; border-radius:12px; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;}
+.fav-card .info, .prev-card .info{flex:1; min-width:0;}
+.fav-card h5, .prev-card h5{font-size:14px; font-weight:700;}
+.fav-card small, .prev-card small{color:var(--ink-faint); font-size:12px;}
+
+/* ============ AI HOME ASSISTANT ============ */
+.ai-home-panel{
+  border-radius:28px; padding:32px; background:linear-gradient(135deg, var(--navy), var(--navy-2)); color:#fff;
+  position:relative; overflow:hidden;
+}
+.ai-home-panel::before{content:''; position:absolute; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle, rgba(69,61,240,.35), transparent 70%); top:-150px; right:-100px;}
+.ai-home-panel .content{position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center;}
+@media(max-width:800px){.ai-home-panel .content{grid-template-columns:1fr;}}
+.home-chips{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0;}
+.home-chips span{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); padding:7px 12px; border-radius:20px; font-size:12.5px; font-weight:600;}
+.ai-home-panel .cta{display:flex; gap:10px; margin-top:6px;}
+.ai-home-panel button.primary-cta{background:#fff; color:var(--navy); border:none; padding:12px 20px; border-radius:14px; font-weight:700; font-size:13.5px;}
+.ai-home-panel button.ghost-cta{background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.2); padding:12px 20px; border-radius:14px; font-weight:700; font-size:13.5px;}
+.mini-device-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+.mini-device{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px; display:flex; align-items:center; gap:10px;}
+.mini-device .ic{font-size:18px;}
+.mini-device .txt{flex:1;}
+.mini-device .txt b{font-size:12.5px; display:block;}
+.mini-device .txt small{font-size:11px; color:rgba(255,255,255,.5);}
+.mini-device .health{width:8px; height:8px; border-radius:50%; background:var(--green);}
+.mini-device .health.warn{background:var(--amber);}
+
+/* ============ CAMPAIGNS ============ */
+.campaign-card{
+  min-width:260px; padding:20px; border-radius:22px; color:#fff; position:relative; overflow:hidden; flex-shrink:0;
+}
+.campaign-card.c1{background:linear-gradient(135deg,#453DF0,#8B7CFF);}
+.campaign-card.c2{background:linear-gradient(135deg,#FF8A3D,#FFC26B);}
+.campaign-card.c3{background:linear-gradient(135deg,#17B26A,#5BE1A0);}
+.campaign-card .pct{font-family:var(--font-display); font-size:30px; font-weight:800;}
+.campaign-card p{font-size:13px; opacity:.95; margin:6px 0 14px;}
+.campaign-card button{background:rgba(255,255,255,.22); border:none; color:#fff; font-weight:700; font-size:12.5px; padding:8px 14px; border-radius:10px;}
+.campaigns-scroll{display:flex; gap:16px; overflow-x:auto; padding-bottom:8px;}
+
+/* ============ WALLET / PAYMENTS ============ */
+.wallet-card{padding:22px; display:flex; flex-direction:column; gap:14px;}
+.credit-card{
+  border-radius:18px; padding:20px; color:#fff; background:linear-gradient(135deg,#1c1f33,#33375a);
+  position:relative; height:150px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;
+}
+.credit-card::after{content:''; position:absolute; width:180px; height:180px; background:radial-gradient(circle, rgba(108,99,255,.35), transparent 70%); top:-70px; right:-50px;}
+.credit-card .num{font-family:var(--font-mono); font-size:17px; letter-spacing:2px;}
+.credit-card .row{display:flex; justify-content:space-between; font-size:12px; opacity:.8;}
+.pay-list{display:flex; flex-direction:column; gap:10px;}
+.pay-row{display:flex; align-items:center; gap:12px; padding:10px 4px;}
+.pay-row .ic{width:38px; height:38px; border-radius:10px; background:var(--primary-soft); display:flex; align-items:center; justify-content:center;}
+
+/* ============ REFERRAL ============ */
+.referral-card{padding:30px; display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center; border-radius:28px; background:linear-gradient(120deg,#ECEBFE,#E4FBF3);}
+@media(max-width:800px){.referral-card{grid-template-columns:1fr;}}
+.referral-card h3{font-size:24px; margin-bottom:8px;}
+.code-box{display:flex; gap:10px; align-items:center; background:#fff; padding:6px; border-radius:14px; max-width:280px; box-shadow:var(--shadow-sm);}
+.code-box span{flex:1; font-family:var(--font-mono); font-weight:700; padding:0 10px; letter-spacing:2px;}
+.code-box button{background:var(--primary); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:12.5px;}
+
+/* ============ BLOG ============ */
+.blog-card{overflow:hidden; padding:0; cursor:pointer;}
+.blog-card .cover{height:130px; background:linear-gradient(135deg,var(--primary-soft),#fff); display:flex; align-items:center; justify-content:center; font-size:34px;}
+.blog-card .body{padding:16px;}
+.blog-card .body .tag{font-size:11px; color:var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:.06em;}
+.blog-card .body h5{font-size:14.5px; margin:6px 0 4px; line-height:1.3;}
+.blog-card .body small{color:var(--ink-faint); font-size:12px;}
+
+/* ============ FLOATING BUTTONS ============ */
+.fab-cluster{position:fixed; right:22px; bottom:22px; z-index:600; display:flex; flex-direction:column; align-items:flex-end; gap:12px;}
+.fab-sub{display:flex; flex-direction:column; gap:10px; align-items:flex-end;}
+.fab-sub.hidden{display:none;}
+.fab-item{display:flex; align-items:center; gap:10px;}
+.fab-item .label{background:var(--ink); color:#fff; font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; white-space:nowrap; opacity:0; transform:translateX(6px); transition:.2s;}
+.fab-item:hover .label{opacity:1; transform:translateX(0);}
+.fab-btn{
+  width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px;
+  border:none; box-shadow:var(--shadow-md); transition:.2s; color:#fff;
+}
+.fab-btn:hover{transform:scale(1.08);}
+.fab-btn.wa{background:#25D366;}
+.fab-btn.tel{background:#1c1f33;}
+.fab-btn.support{background:var(--amber);}
+.fab-main{
+  width:62px; height:62px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  display:flex; align-items:center; justify-content:center; font-size:26px; color:#fff; border:none;
+  box-shadow:0 10px 26px rgba(69,61,240,.45); position:relative; animation:floatY 3s ease-in-out infinite;
+}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.fab-main .ring{position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(69,61,240,.35); animation:ringPulse 2.4s ease-out infinite;}
+@keyframes ringPulse{0%{transform:scale(.9); opacity:.8;} 100%{transform:scale(1.5); opacity:0;}}
+
+/* ============ DRAWER (right panel) ============ */
+.overlay{position:fixed; inset:0; background:rgba(10,10,20,.4); backdrop-filter:blur(3px); z-index:800; opacity:0; pointer-events:none; transition:.3s;}
+.overlay.show{opacity:1; pointer-events:all;}
+.drawer{
+  position:fixed; top:0; right:0; height:100%; width:400px; max-width:92vw; background:#fff; z-index:900;
+  transform:translateX(100%); transition:transform .4s cubic-bezier(.2,.8,.2,1); box-shadow:-20px 0 60px rgba(0,0,0,.2);
+  display:flex; flex-direction:column;
+}
+.drawer.show{transform:translateX(0);}
+.drawer-head{padding:22px 24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eee;}
+.drawer-head h3{font-size:18px; font-weight:700;}
+.drawer-close{width:34px; height:34px; border-radius:10px; border:none; background:#f2f2f7; display:flex; align-items:center; justify-content:center;}
+.drawer-body{padding:20px 24px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:12px;}
+
+.list-row{display:flex; align-items:center; gap:12px; padding:13px; border-radius:14px; background:#f8f8fc; transition:.2s; cursor:pointer;}
+.list-row:hover{background:var(--primary-soft);}
+.list-row .ic{width:40px; height:40px; border-radius:11px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:var(--shadow-sm); flex-shrink:0;}
+.list-row .txt{flex:1;}
+.list-row .txt b{font-size:14px; display:block;}
+.list-row .txt small{font-size:12px; color:var(--ink-faint);}
+.list-row .chev{color:var(--ink-faint);}
+.add-btn-full{padding:13px; border-radius:14px; border:1.5px dashed rgba(69,61,240,.4); background:transparent; color:var(--primary); font-weight:700; font-size:13.5px;}
+
+.profile-menu-item{display:flex; align-items:center; gap:12px; padding:12px 6px; border-radius:12px; font-size:14.5px; font-weight:600; transition:.2s;}
+.profile-menu-item:hover{background:var(--primary-soft); padding-left:12px;}
+.profile-menu-item.danger{color:var(--rose);}
+.profile-avatar-lg{width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#FFB08A,#FF7A9C); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:24px; margin:0 auto 8px;}
+
+/* device / warranty detail cards inside drawer */
+.detail-card{background:#f8f8fc; border-radius:16px; padding:14px;}
+.detail-card .dh{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.detail-card .dh b{font-size:14px;}
+.detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:var(--ink-soft);}
+.detail-grid b{color:var(--ink); font-weight:600;}
+.warranty-bar{height:6px; border-radius:6px; background:#e5e5ef; margin-top:8px; overflow:hidden;}
+.warranty-bar span{display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--primary));}
+
+/* home tabs inside "Evlerim" */
+.home-tabs{display:flex; gap:8px; margin-bottom:6px; overflow-x:auto;}
+.home-tab{padding:8px 14px; border-radius:20px; background:#f2f2f7; font-size:12.5px; font-weight:700; white-space:nowrap; flex-shrink:0;}
+.home-tab.active{background:var(--primary); color:#fff;}
+
+/* ============ MODAL (AI Chat / Voice / Forms) ============ */
+.modal-overlay{position:fixed; inset:0; background:rgba(10,10,20,.5); backdrop-filter:blur(4px); z-index:950; display:none; align-items:center; justify-content:center; padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff; border-radius:26px; width:520px; max-width:100%; max-height:85vh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); overflow:hidden;}
+.modal-head{padding:18px 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #eee;}
+.modal-head .orb-mini{width:36px;height:36px;border-radius:50%;background:conic-gradient(from 0deg,var(--primary),var(--primary-2),var(--amber),var(--primary)); animation:spin 6s linear infinite; display:flex;align-items:center;justify-content:center;}
+.modal-head .orb-mini::after{content:'';width:26px;height:26px;border-radius:50%;background:#fff;}
+.modal-head .ttl{flex:1;}
+.modal-head .ttl b{font-size:15px; display:block;}
+.modal-head .ttl small{font-size:12px; color:var(--green); display:flex; align-items:center; gap:5px;}
+.modal-head .ttl small::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--green);}
+.modal-close{width:32px; height:32px; border-radius:10px; border:none; background:#f2f2f7;}
+
+.chat-body{flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px; background:#fafafc;}
+.msg{max-width:80%; padding:11px 15px; border-radius:16px; font-size:14px; line-height:1.5; animation:msgIn .3s ease;}
+@keyframes msgIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+.msg.ai{background:#fff; border:1px solid #eee; align-self:flex-start; border-bottom-left-radius:4px;}
+.msg.user{background:var(--primary); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
+.msg.ai b{color:var(--primary);}
+.typing-dots{display:flex; gap:4px; padding:4px 0;}
+.typing-dots span{width:6px; height:6px; border-radius:50%; background:var(--ink-faint); animation:dotBlink 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dotBlink{0%,60%,100%{opacity:.25;} 30%{opacity:1;}}
+.chat-quick{display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 12px; background:#fafafc;}
+.chat-quick button{font-size:12px; padding:7px 12px; border-radius:16px; background:#fff; border:1px solid #eee; font-weight:600;}
+.chat-quick button:hover{background:var(--primary-soft); border-color:var(--primary);}
+.chat-input-row{display:flex; gap:8px; padding:14px 20px; border-top:1px solid #eee;}
+.chat-input-row input{flex:1; border:1px solid #eee; border-radius:14px; padding:11px 14px; font-size:14px; outline:none;}
+.chat-input-row input:focus{border-color:var(--primary);}
+.chat-input-row button{width:42px; height:42px; border-radius:12px; background:var(--primary); border:none; color:#fff;}
+
+/* voice modal */
+.voice-modal-box{width:340px; text-align:center; padding:36px 24px;}
+.voice-orb{width:130px; height:130px; margin:0 auto 20px; border-radius:50%; background:radial-gradient(circle, var(--primary-2), var(--primary)); display:flex; align-items:center; justify-content:center; position:relative;}
+.voice-orb::before, .voice-orb::after{content:''; position:absolute; inset:0; border-radius:50%; border:2px solid rgba(69,61,240,.35); animation:ringPulse 2s ease-out infinite;}
+.voice-orb::after{animation-delay:.6s;}
+.voice-orb svg{width:44px; height:44px; color:#fff; position:relative; z-index:2;}
+.voice-status{font-size:14px; color:var(--ink-soft); margin-bottom:18px; min-height:20px;}
+.voice-cancel{padding:11px 24px; border-radius:14px; border:1px solid #eee; background:#fff; font-weight:700; font-size:13px;}
+
+/* toast */
+.toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:13px 22px; border-radius:14px; font-size:13.5px; font-weight:600; z-index:1000; opacity:0; transition:.3s; box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:8px;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+footer.foot{padding:40px 0 100px; text-align:center; color:var(--ink-faint); font-size:12.5px;}
+
+/* utility */
+.flex-between{display:flex; align-items:center; justify-content:space-between;}
+.hscroll{display:flex; gap:16px; overflow-x:auto; padding-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><div class="mark">E</div>Evim</div>
+
+    <nav class="main-nav">
+      <a href="#hero" class="active">Ana Sayfa</a>
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#firmalar">Firmalar</a>
+      <a href="#blog">Blog</a>
+      <a href="#" onclick="openModal('aiChatModal');return false;">Destek</a>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="hamburger" title="Menü" onclick="openDrawer('drawerMobileNav')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="icon-btn" title="Bildirimler" onclick="openDrawer('drawerNotif')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="badge-dot"></span>
+      </button>
+      <button class="icon-btn hide-mobile" title="Favoriler" onclick="openDrawer('drawerFav')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>
+      </button>
+      <button class="icon-btn hide-mobile" title="Taleplerim" onclick="openDrawer('drawerRequests')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v4H9z"/><path d="M9 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-3"/><path d="M9 12h6M9 16h6"/></svg>
+      </button>
+      <button class="ai-pill-btn" onclick="openModal('aiChatModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/></svg>
+        <span>AI Asistan</span>
+      </button>
+
+      <div class="user-chip" onclick="openDrawer('drawerProfile')">
+        <div class="avatar">MB</div>
+        <div class="welcome">Hoş geldiniz<b>Mehmet Bey 👋</b></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow" style="margin-bottom:14px;">AI DESTEKLİ EV ASİSTANI</div>
+      <h1>Hoş geldiniz Mehmet Bey <span class="wave">👋</span></h1>
+      <p class="sub">Bugün size nasıl yardımcı olabilirim? Sorununuzu yazın, yapay zeka sizinle birlikte çözsün — fotoğraf isteyeyim, fiyat vereyim, en yakın ustayı bulayım.</p>
+
+      <div class="ai-box">
+        <div class="ai-box-input">
+          <div class="orb-mini"></div>
+          <input id="heroChatInput" type="text" placeholder='Örneğin: "Klima soğutmuyor."' onkeydown="if(event.key==='Enter')sendHeroMessage()">
+          <button class="ai-mic-btn" title="Sesli asistan" onclick="openModal('voiceModal');startVoiceDemo()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+          </button>
+          <button class="send" onclick="sendHeroMessage()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+        </div>
+        <div class="ai-suggestions">
+          <button onclick="quickAsk('Klima soğutmuyor.')">Klima soğutmuyor.</button>
+          <button onclick="quickAsk('Priz çalışmıyor.')">Priz çalışmıyor.</button>
+          <button onclick="quickAsk('Musluk su kaçırıyor.')">Musluk su kaçırıyor.</button>
+          <button onclick="quickAsk('Evim taşınacak.')">Evim taşınacak.</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pulse-wrap">
+      <div class="pulse-ring-holder">
+        <svg viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#453DF0"/>
+              <stop offset="100%" stop-color="#17B26A"/>
+            </linearGradient>
+          </defs>
+          <circle class="pulse-bg" cx="120" cy="120" r="105"/>
+          <circle class="pulse-fg" cx="120" cy="120" r="105"/>
+        </svg>
+        <div class="pulse-center">
+          <div class="num">86</div>
+          <div class="lbl">Ev Nabzı Skoru</div>
+        </div>
+        <div class="orbit"><div class="device" style="top:0; left:50%; margin-left:-19px;">❄️</div></div>
+        <div class="orbit" style="animation-delay:-7s;"><div class="device" style="bottom:6%; right:2%;">🔥</div></div>
+        <div class="orbit slow"><div class="device" style="top:50%; left:-4%; margin-top:-19px;">💧</div></div>
+        <div class="orbit slow" style="animation-delay:-11s;"><div class="device" style="bottom:0; right:22%;">⚡</div></div>
+      </div>
+      <div class="pulse-caption">AI, evinizdeki <b>4 cihazı</b> anlık izliyor. Kombi bakımının üzerinden <b>13 ay</b> geçti.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUICK SERVICES ============ -->
+<section class="section" id="hizmetler">
+  <div class="container">
+    <div class="section-head">
+      <div><div class="eyebrow">HIZLI ERİŞİM</div><h2>Hangi hizmete ihtiyacınız var?</h2></div>
+    </div>
+    <div class="services-scroll">
+      <div class="card service-card" onclick="quickAsk('Elektrik arızası var.')"><div class="ico">⚡</div><span>Elektrik</span></div>
+      <div class="card service-card" onclick="quickAsk('Tesisat sorunu var.')"><div class="ico">🚰</div><span>Tesisat</span></div>
+      <div class="card service-card" onclick="quickAsk('Klimam soğutmuyor.')"><div class="ico">❄️</div><span>Klima</span></div>
+      <div class="card service-card" onclick="quickAsk('Kombi arızası var.')"><div class="ico">🔥</div><span>Kombi</span></div>
+      <div class="card service-card" onclick="quickAsk('Ev temizliği istiyorum.')"><div class="ico">🧹</div><span>Temizlik</span></div>
+      <div class="card service-card" onclick="quickAsk('Evden eve nakliyat istiyorum.')"><div class="ico">🚚</div><span>Nakliyat</span></div>
+      <div class="card service-card" onclick="quickAsk('Çilingire ihtiyacım var.')"><div class="ico">🔑</div><span>Çilingir</span></div>
+      <div class="card service-card" onclick="quickAsk('Uydu ayarı gerekiyor.')"><div class="ico">📺</div><span>Uydu</span></div>
+      <div class="card service-card" onclick="quickAsk('Kamera kurulumu istiyorum.')"><div class="ico">📷</div><span>Kamera</span></div>
+      <div class="card service-card" onclick="quickAsk('Mobilya montajı gerekiyor.')"><div class="ico">🛋</div><span>Mobilya</span></div>
+      <div class="card service-card" onclick="quickAsk('Boya badana yaptırmak istiyorum.')"><div class="ico">🎨</div><span>Boya</span></div>
+      <div class="card service-card" onclick="quickAsk('Bahçe bakımı istiyorum.')"><div class="ico">🌿</div><span>Bahçe</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ONGOING JOB ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">CANLI TAKİP</div><h2>Devam eden işiniz</h2></div></div>
+    <div class="tracking-card">
+      <div class="tracking-map">
+        <div class="road" style="width:60%; top:65%; left:8%; transform:rotate(-18deg);"></div>
+        <div class="road" style="width:50%; top:35%; left:35%; transform:rotate(-22deg);"></div>
+        <div class="moving-pin">🚐</div>
+        <div class="home-pin">🏠</div>
+      </div>
+      <div class="tracking-info">
+        <div>
+          <div class="eyebrow" style="color:#8B7CFF;">ELEKTRİK ARIZASI · YOLDA</div>
+          <div class="eta-big" id="etaCounter">9 <span>dk kaldı</span></div>
+        </div>
+        <div class="tech-row">
+          <div class="av">CK</div>
+          <div class="info"><h5>Cem K.</h5><small>★ 4.9 · Elektrikçi · Kadıköy</small></div>
+        </div>
+        <div class="tracking-actions">
+          <button class="call" onclick="showToast('Usta aranıyor: 0532 *** ** 21')">📞 Ara</button>
+          <button class="msg" onclick="openModal('aiChatModal')">💬 Mesaj</button>
+          <button class="cancel" onclick="showToast('İptal talebiniz alındı.')">✕ İptal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECENT REQUESTS + AI RECOMMENDATIONS ============ -->
+<section class="section">
+  <div class="container grid-2">
+    <div>
+      <div class="section-head"><div><div class="eyebrow">GEÇMİŞ</div><h2>Son taleplerim</h2></div><a class="see-all" onclick="openDrawer('drawerRequests')" style="cursor:pointer;">Tümünü gör →</a></div>
+      <div class="grid-3">
+        <div class="card req-card">
+          <div class="top"><h4>Klima Bakımı</h4><span class="status-pill done">Tamamlandı</span></div>
+          <div class="stars">★★★★★</div>
+          <span class="date">3 Temmuz 2026</span>
+          <div class="foot"><button class="mini-btn" onclick="showToast('Fatura indiriliyor…')">Fatura</button><button class="mini-btn" onclick="quickAskFromDrawer('Klima Bakımı')">Tekrar çağır</button></div>
+        </div>
+        <div class="card req-card">
+          <div class="top"><h4>Elektrik Arızası</h4><span class="status-pill live">Yolda</span></div>
+          <span class="date">Bugün, 14:20</span>
+          <div class="foot"><button class="mini-btn primary" onclick="document.querySelector('.tracking-card').scrollIntoView({behavior:'smooth'})">Canlı takip</button></div>
+        </div>
+        <div class="card req-card">
+          <div class="top"><h4>Musluk Tamiri</h4><span class="status-pill wait">Teklif bekleniyor</span></div>
+          <span class="date">Dün, 19:10</span>
+          <div class="foot"><button class="mini-btn" onclick="showToast('Teklifler yakında bildirilecek.')">Teklifleri gör</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head"><div><div class="eyebrow">AI ÖNERİLERİ</div><h2>Sizin için</h2></div></div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card reco-card">
+          <div class="tag">Mevsimsel</div>
+          <p>Kış geliyor. Kombi bakımını yaptırmak ister misiniz?</p>
+          <button class="mini-btn primary" onclick="quickAsk('Kombi bakımı yaptırmak istiyorum.')">Randevu oluştur</button>
+        </div>
+        <div class="card reco-card">
+          <div class="tag">Bakım zamanı</div>
+          <p>Klima bakımınızın üzerinden 13 ay geçti.</p>
+          <button class="mini-btn primary" onclick="quickAsk('Klima bakımı yaptırmak istiyorum.')">Şimdi planla</button>
+        </div>
+        <div class="card reco-card">
+          <div class="tag">Garanti</div>
+          <p>Su tesisatı için garanti süreniz bitiyor.</p>
+          <button class="mini-btn primary" onclick="openDrawer('drawerWarranty')">Garantiye git</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEARBY MASTERS ============ -->
+<section class="section" id="firmalar">
+  <div class="container grid-2">
+    <div>
+      <div class="section-head"><div><div class="eyebrow">CANLI HARİTA</div><h2>Yakındaki ustalar</h2></div></div>
+      <div class="map-wrap">
+        <div class="map-grid-lines"></div>
+        <div class="pin me" style="top:48%; left:46%;"><span>📍</span></div>
+        <div class="pin" style="top:22%; left:30%;" onclick="showToast('Cem K. seçildi — 9 dk')"><span>🔧</span></div>
+        <div class="pin" style="top:65%; left:65%;" onclick="showToast('Ayşe T. seçildi — 14 dk')"><span>🚰</span></div>
+        <div class="pin" style="top:30%; left:74%;" onclick="showToast('Burak S. seçildi — 21 dk')"><span>❄️</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><div><h2 style="font-size:19px;">Şu an müsait</h2></div></div>
+      <div class="masters-list">
+        <div class="card master-row"><div class="av">CK</div><div class="info"><h5>Cem K.</h5><small>Elektrikçi · ★4.9</small></div><div class="eta">9 dk</div></div>
+        <div class="card master-row"><div class="av">AT</div><div class="info"><h5>Ayşe T.</h5><small>Tesisatçı · ★4.8</small></div><div class="eta">14 dk</div></div>
+        <div class="card master-row"><div class="av">BS</div><div class="info"><h5>Burak S.</h5><small>Klima Teknisyeni · ★4.95</small></div><div class="eta">21 dk</div></div>
+        <div class="card master-row"><div class="av">SD</div><div class="info"><h5>Selin D.</h5><small>Temizlik · ★5.0</small></div><div class="eta">27 dk</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAVORITE COMPANIES / PREVIOUS ============ -->
+<section class="section">
+  <div class="container grid-2">
+    <div>
+      <div class="section-head"><div><div class="eyebrow">FAVORİLERİNİZ</div><h2>Favori firmalar</h2></div></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card fav-card"><div class="logo-sq">🔧</div><div class="info"><h5>Usta Elektrik</h5><small>★4.9 · 32 iş</small></div><button class="mini-btn primary" onclick="quickAsk('Usta Elektrik ile tekrar görüşmek istiyorum.')">Tekrar çağır</button></div>
+        <div class="card fav-card"><div class="logo-sq">🧹</div><div class="info"><h5>Parla Temizlik</h5><small>★5.0 · 18 iş</small></div><button class="mini-btn primary" onclick="quickAsk('Parla Temizlik ile tekrar görüşmek istiyorum.')">Tekrar çağır</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><div><div class="eyebrow">GEÇMİŞ</div><h2>Önceki hizmetler</h2></div></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card prev-card"><div class="logo-sq">❄️</div><div class="info"><h5>Klima Montajı</h5><small>12 Mayıs 2026</small></div><button class="mini-btn" onclick="showToast('Fatura indiriliyor…')">Fatura</button></div>
+        <div class="card prev-card"><div class="logo-sq">🔥</div><div class="info"><h5>Kombi Değişimi</h5><small>3 Ocak 2026</small></div><button class="mini-btn" onclick="openDrawer('drawerWarranty')">Garantiye git</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI HOME ASSISTANT ============ -->
+<section class="section">
+  <div class="container">
+    <div class="ai-home-panel">
+      <div class="content">
+        <div>
+          <div class="eyebrow" style="color:#B7B2FF;">AI EV ASİSTANI</div>
+          <h3 style="font-size:26px; margin:10px 0 6px;">Evinizin dijital ikizini oluşturun</h3>
+          <p style="color:rgba(255,255,255,.65); font-size:14.5px; max-width:420px;">Cihazlarınızı bir kez tanımlayın, yapay zeka bakım zamanı geldiğinde haber versin, arıza öncesi uyarsın, garantilerinizi takip etsin.</p>
+          <div class="home-chips">
+            <span>2 Klima</span><span>1 Kombi</span><span>1 Ankastre</span><span>3 Televizyon</span>
+          </div>
+          <div class="cta">
+            <button class="primary-cta" onclick="openDrawer('drawerDevices')">Cihaz ekle</button>
+            <button class="ghost-cta" onclick="openDrawer('drawerHomes')">Ev profillerim</button>
+          </div>
+        </div>
+        <div class="mini-device-grid">
+          <div class="mini-device"><span class="ic">❄️</span><div class="txt"><b>Salon Klima</b><small>Bakım: 13 ay önce</small></div><span class="health warn"></span></div>
+          <div class="mini-device"><span class="ic">🔥</span><div class="txt"><b>Kombi</b><small>Garanti: 8 ay kaldı</small></div><span class="health"></span></div>
+          <div class="mini-device"><span class="ic">🚰</span><div class="txt"><b>Su Sayacı</b><small>Normal</small></div><span class="health"></span></div>
+          <div class="mini-device"><span class="ic">🔌</span><div class="txt"><b>Elektrik Panosu</b><small>Kontrol gerekiyor</small></div><span class="health warn"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMPAIGNS ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">SİZE ÖZEL</div><h2>Kampanyalar</h2></div></div>
+    <div class="campaigns-scroll">
+      <div class="campaign-card c1"><div class="pct">%20</div><p>Kombi bakımında indirim, bu hafta geçerli.</p><button onclick="showToast('Kupon hesabınıza tanımlandı!')">Kuponu al</button></div>
+      <div class="campaign-card c2"><div class="pct">%15</div><p>Yakınınızdaki temizlik firmalarında indirim.</p><button onclick="showToast('Kupon hesabınıza tanımlandı!')">Kuponu al</button></div>
+      <div class="campaign-card c3"><div class="pct">2x1</div><p>Klima bakımında arkadaşınla birlikte avantaj.</p><button onclick="showToast('Kupon hesabınıza tanımlandı!')">Kuponu al</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAYMENTS / WALLET ============ -->
+<section class="section">
+  <div class="container grid-2">
+    <div>
+      <div class="section-head"><div><div class="eyebrow">CÜZDAN</div><h2>Ödeme kartlarım</h2></div></div>
+      <div class="card wallet-card">
+        <div class="credit-card">
+          <div class="row"><span>Evim Cüzdan</span><span>Ana Kart</span></div>
+          <div class="num">•••• •••• •••• 4831</div>
+          <div class="row"><span>Mehmet Bey</span><span>08/29</span></div>
+        </div>
+        <button class="mini-btn primary" onclick="showToast('Yeni kart ekleme ekranı açılıyor…')">+ Yeni kart ekle</button>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><div><h2 style="font-size:19px;">IBAN & Cüzdan</h2></div></div>
+      <div class="card wallet-card">
+        <div class="pay-row"><div class="ic">🏦</div><div class="info"><h5 style="font-size:14px;">TR12 0006 4000 0011 2345 6789 01</h5><small style="color:var(--ink-faint);">İş Bankası</small></div></div>
+        <div class="pay-row"><div class="ic">👛</div><div class="info"><h5 style="font-size:14px;">Evim Cüzdan Bakiyesi</h5><small style="color:var(--ink-faint);">₺240,00</small></div></div>
+        <button class="mini-btn" onclick="openDrawer('drawerNotif')">Bildirim ayarlarını gör</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REFERRAL ============ -->
+<section class="section">
+  <div class="container">
+    <div class="referral-card">
+      <div>
+        <div class="eyebrow">KAZAN</div>
+        <h3>Arkadaşını davet et, ikiniz de kazanın</h3>
+        <p style="color:var(--ink-soft); font-size:14px; margin-bottom:16px;">Davet kodunu paylaş, arkadaşın ilk hizmetinde %20 indirim kazansın, sen de ₺50 kupon kazan.</p>
+        <div class="code-box"><span>EVIM-MB214</span><button onclick="copyCode()">Kopyala</button></div>
+      </div>
+      <div style="text-align:center; font-size:70px;">🎁</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOG ============ -->
+<section class="section" id="blog">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">EV BAKIM REHBERİ</div><h2>Blog</h2></div></div>
+    <div class="grid-3">
+      <div class="card blog-card" onclick="showToast('Yazı açılıyor…')"><div class="cover">❄️</div><div class="body"><span class="tag">AI ile hazırlandı</span><h5>Kışa girmeden önce klimanızı nasıl korursunuz?</h5><small>5 dk okuma</small></div></div>
+      <div class="card blog-card" onclick="showToast('Yazı açılıyor…')"><div class="cover">🔥</div><div class="body"><span class="tag">AI ile hazırlandı</span><h5>Kombi bakımını ihmal etmenin 5 riski</h5><small>4 dk okuma</small></div></div>
+      <div class="card blog-card" onclick="showToast('Yazı açılıyor…')"><div class="cover">💧</div><div class="body"><span class="tag">AI ile hazırlandı</span><h5>Su kaçağını erken fark etmenin yolları</h5><small>3 dk okuma</small></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">© 2026 Evim · Tüm hizmetler garantilidir · <a href="#" onclick="openModal('aiChatModal');return false;" style="color:var(--primary); font-weight:600;">Destek</a></footer>
+
+<!-- ============ FLOATING BUTTONS ============ -->
+<div class="fab-cluster">
+  <div class="fab-sub hidden" id="fabSub">
+    <div class="fab-item"><span class="label">Canlı Destek</span><button class="fab-btn support" onclick="openModal('aiChatModal')">🎧</button></div>
+    <div class="fab-item"><span class="label">Telefon</span><button class="fab-btn tel" onclick="showToast('0850 000 00 00 aranıyor…')">📞</button></div>
+    <div class="fab-item"><span class="label">WhatsApp</span><button class="fab-btn wa" onclick="showToast('WhatsApp açılıyor…')">💬</button></div>
+  </div>
+  <button class="fab-main" onclick="toggleFab()"><span class="ring"></span>🤖</button>
+</div>
+
+<!-- ============ DRAWER: MOBILE NAV ============ -->
+<div class="drawer" id="drawerMobileNav">
+  <div class="drawer-head"><h3>Menü</h3><button class="drawer-close" onclick="closeDrawer('drawerMobileNav')">✕</button></div>
+  <div class="drawer-body">
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); document.getElementById('hero').scrollIntoView({behavior:'smooth'})"><div class="ic">🏠</div><div class="txt"><b>Ana Sayfa</b></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); document.getElementById('hizmetler').scrollIntoView({behavior:'smooth'})"><div class="ic">🛠️</div><div class="txt"><b>Hizmetler</b></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); document.getElementById('firmalar').scrollIntoView({behavior:'smooth'})"><div class="ic">🏢</div><div class="txt"><b>Firmalar</b></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); document.getElementById('blog').scrollIntoView({behavior:'smooth'})"><div class="ic">📰</div><div class="txt"><b>Blog</b></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); openModal('aiChatModal')"><div class="ic">🎧</div><div class="txt"><b>Destek</b></div><span class="chev">→</span></div>
+    <div style="height:1px; background:#eee; margin:8px 0;"></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); openDrawer('drawerFav')"><div class="ic">❤️</div><div class="txt"><b>Favorilerim</b></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="closeDrawer('drawerMobileNav'); openDrawer('drawerRequests')"><div class="ic">📋</div><div class="txt"><b>Taleplerim</b></div><span class="chev">→</span></div>
+  </div>
+</div>
+
+<!-- ============ DRAWER: NOTIFICATIONS ============ -->
+<div class="drawer" id="drawerNotif">
+  <div class="drawer-head"><h3>Bildirim merkezi</h3><button class="drawer-close" onclick="closeDrawer('drawerNotif')">✕</button></div>
+  <div class="drawer-body">
+    <div class="list-row"><div class="ic">🔥</div><div class="txt"><b>Kombi bakım hatırlatması</b><small>Bakım zamanınız yaklaşıyor</small></div></div>
+    <div class="list-row"><div class="ic">🎉</div><div class="txt"><b>Yeni kampanya</b><small>Klima bakımında %20 indirim</small></div></div>
+    <div class="list-row"><div class="ic">📍</div><div class="txt"><b>Yakınınızda yeni usta</b><small>Elektrikçi Cem K. bölgenizde</small></div></div>
+    <div class="list-row"><div class="ic">🛡️</div><div class="txt"><b>Garanti bitiyor</b><small>Su tesisatı garantiniz 12 gün sonra bitiyor</small></div></div>
+    <div class="list-row"><div class="ic">✅</div><div class="txt"><b>Teklif geldi</b><small>Musluk tamiri için 2 teklif aldınız</small></div></div>
+  </div>
+</div>
+
+<!-- ============ DRAWER: FAVORITES ============ -->
+<div class="drawer" id="drawerFav">
+  <div class="drawer-head"><h3>Favorilerim</h3><button class="drawer-close" onclick="closeDrawer('drawerFav')">✕</button></div>
+  <div class="drawer-body">
+    <div class="list-row" onclick="quickAskFromDrawer('Usta Elektrik')"><div class="ic">🔧</div><div class="txt"><b>Usta Elektrik</b><small>★4.9 · 32 iş tamamlandı</small></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="quickAskFromDrawer('Parla Temizlik')"><div class="ic">🧹</div><div class="txt"><b>Parla Temizlik</b><small>★5.0 · 18 iş tamamlandı</small></div><span class="chev">→</span></div>
+    <div class="list-row" onclick="quickAskFromDrawer('Serin Klima Servisi')"><div class="ic">❄️</div><div class="txt"><b>Serin Klima Servisi</b><small>★4.8 · 11 iş tamamlandı</small></div><span class="chev">→</span></div>
+  </div>
+</div>
+
+<!-- ============ DRAWER: REQUESTS ============ -->
+<div class="drawer" id="drawerRequests">
+  <div class="drawer-head"><h3>Taleplerim</h3><button class="drawer-close" onclick="closeDrawer('drawerRequests')">✕</button></div>
+  <div class="drawer-body">
+    <div class="list-row"><div class="ic">⚡</div><div class="txt"><b>Elektrik Arızası</b><small>Yolda · bugün 14:20</small></div><span class="status-pill live">Yolda</span></div>
+    <div class="list-row"><div class="ic">❄️</div><div class="txt"><b>Klima Bakımı</b><small>3 Temmuz 2026</small></div><span class="status-pill done">Tamamlandı</span></div>
+    <div class="list-row"><div class="ic">🚰</div><div class="txt"><b>Musluk Tamiri</b><small>Dün 19:10</small></div><span class="status-pill wait">Teklif</span></div>
+    <div class="list-row"><div class="ic">🔥</div><div class="txt"><b>Kombi Değişimi</b><small>3 Ocak 2026</small></div><span class="status-pill done">Tamamlandı</span></div>
+  </div>
+</div>
+
+<!-- ============ DRAWER: PROFILE MENU ============ -->
+<div class="drawer" id="drawerProfile">
+  <div class="drawer-head"><h3>Hesabım</h3><button class="drawer-close" onclick="closeDrawer('drawerProfile')">✕</button></div>
+  <div class="drawer-body">
+    <div style="text-align:center; padding:10px 0 6px;">
+      <div class="profile-avatar-lg">MB</div>
+      <b style="font-size:16px;">Mehmet Bey</b>
+      <div style="color:var(--ink-faint); font-size:12.5px;">mehmet@ornek.com</div>
+    </div>
+    <div style="height:1px; background:#eee; margin:8px 0;"></div>
+    <div class="profile-menu-item" onclick="showToast('Profil düzenleme açılıyor…')">👤 Profilim</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerAddresses')">📍 Adreslerim</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerHomes')">🏠 Evlerim</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerDevices')">🔌 Cihazlarım</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerFav')">❤️ Favorilerim</div>
+    <div class="profile-menu-item" onclick="showToast('Bildirim ayarları açılıyor…')">🔔 Bildirim Ayarları</div>
+    <div class="profile-menu-item" onclick="showToast('Ödeme yöntemleri açılıyor…')">💳 Ödeme Yöntemleri</div>
+    <div class="profile-menu-item" onclick="showToast('Faturalarınız listeleniyor…')">🧾 Faturalar</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerWarranty')">🛡️ Garanti Belgeleri</div>
+    <div class="profile-menu-item" onclick="showToast('Kuponlarınız listeleniyor…')">🎟️ Kuponlarım</div>
+    <div class="profile-menu-item" onclick="closeDrawer('drawerProfile');openDrawer('drawerRequests')">📋 Destek Taleplerim</div>
+    <div style="height:1px; background:#eee; margin:8px 0;"></div>
+    <div class="profile-menu-item danger" onclick="showToast('Çıkış yapılıyor…')">🚪 Çıkış Yap</div>
+  </div>
+</div>
+
+<!-- ============ DRAWER: ADDRESSES ============ -->
+<div class="drawer" id="drawerAddresses">
+  <div class="drawer-head"><h3>Adreslerim</h3><button class="drawer-close" onclick="closeDrawer('drawerAddresses')">✕</button></div>
+  <div class="drawer-body">
+    <div class="list-row"><div class="ic">🏠</div><div class="txt"><b>Ev</b><small>Kadıköy, İstanbul</small></div></div>
+    <div class="list-row"><div class="ic">💼</div><div class="txt"><b>İş</b><small>Levent, İstanbul</small></div></div>
+    <div class="list-row"><div class="ic">🌊</div><div class="txt"><b>Yazlık</b><small>Çeşme, İzmir</small></div></div>
+    <div class="list-row"><div class="ic">👵</div><div class="txt"><b>Annem</b><small>Çankaya, Ankara</small></div></div>
+    <div class="list-row"><div class="ic">👴</div><div class="txt"><b>Babam</b><small>Bornova, İzmir</small></div></div>
+    <button class="add-btn-full" onclick="showToast('Haritadan yeni adres seçin…')">+ Haritadan yeni adres ekle</button>
+  </div>
+</div>
+
+<!-- ============ DRAWER: HOMES (Evlerim) ============ -->
+<div class="drawer" id="drawerHomes">
+  <div class="drawer-head"><h3>Evlerim</h3><button class="drawer-close" onclick="closeDrawer('drawerHomes')">✕</button></div>
+  <div class="drawer-body">
+    <div class="home-tabs">
+      <div class="home-tab active">İstanbul · Ev</div>
+      <div class="home-tab">Ankara · Ofis</div>
+      <div class="home-tab">İzmir · Yazlık</div>
+    </div>
+    <p style="font-size:12.5px; color:var(--ink-faint); margin:-4px 0 4px;">Her ev için cihazlarınızı tanımlayın, AI bakım zamanlarını takip etsin.</p>
+    <div class="detail-card"><div class="dh"><b>❄️ Klima (2 adet)</b><span class="status-pill live">Bakım gerekiyor</span></div></div>
+    <div class="detail-card"><div class="dh"><b>🔥 Kombi</b><span class="status-pill done">Sağlıklı</span></div></div>
+    <div class="detail-card"><div class="dh"><b>🚰 Su Sayacı</b><span class="status-pill done">Sağlıklı</span></div></div>
+    <div class="detail-card"><div class="dh"><b>🔌 Elektrik Panosu</b><span class="status-pill wait">Kontrol edilmeli</span></div></div>
+    <div class="detail-card"><div class="dh"><b>📷 Kamera / Alarm</b><span class="status-pill done">Aktif</span></div></div>
+    <button class="add-btn-full" onclick="closeDrawer('drawerHomes');openDrawer('drawerDevices')">+ Bu eve cihaz ekle</button>
+    <button class="add-btn-full" onclick="showToast('Yeni ev profili oluşturuluyor…')">+ Yeni ev ekle</button>
+  </div>
+</div>
+
+<!-- ============ DRAWER: DEVICES (Cihazlarım) ============ -->
+<div class="drawer" id="drawerDevices">
+  <div class="drawer-head"><h3>Cihazlarım</h3><button class="drawer-close" onclick="closeDrawer('drawerDevices')">✕</button></div>
+  <div class="drawer-body">
+    <div class="detail-card">
+      <div class="dh"><b>❄️ Salon Klima</b><span class="status-pill live">Bakım gerekiyor</span></div>
+      <div class="detail-grid">
+        <div>Marka: <b>Daikin</b></div><div>Model: <b>FTXM35</b></div>
+        <div>Seri No: <b>DK-88214</b></div><div>Satın Alma: <b>2023</b></div>
+      </div>
+      <div class="warranty-bar"><span style="width:20%;"></span></div>
+      <button class="mini-btn primary" style="margin-top:10px; width:100%;" onclick="quickAsk('Klima bakımı yaptırmak istiyorum.')">Bakım talebi oluştur</button>
+    </div>
+    <div class="detail-card">
+      <div class="dh"><b>🔥 Kombi</b><span class="status-pill done">Sağlıklı</span></div>
+      <div class="detail-grid">
+        <div>Marka: <b>Vaillant</b></div><div>Model: <b>ecoTEC</b></div>
+        <div>Seri No: <b>VT-40921</b></div><div>Garanti: <b>8 ay kaldı</b></div>
+      </div>
+      <div class="warranty-bar"><span style="width:70%;"></span></div>
+    </div>
+    <div class="detail-card">
+      <div class="dh"><b>🔌 Elektrik Panosu</b><span class="status-pill wait">Kontrol edilmeli</span></div>
+      <div class="detail-grid"><div>Kurulum: <b>2019</b></div><div>Son kontrol: <b>2 yıl önce</b></div></div>
+      <button class="mini-btn primary" style="margin-top:10px; width:100%;" onclick="quickAsk('Elektrik panosu kontrolü istiyorum.')">Kontrol talebi oluştur</button>
+    </div>
+    <button class="add-btn-full" onclick="showToast('Yeni cihaz ekleme formu açılıyor…')">+ Yeni cihaz ekle (fotoğraf / fatura yükle)</button>
+  </div>
+</div>
+
+<!-- ============ DRAWER: WARRANTY ============ -->
+<div class="drawer" id="drawerWarranty">
+  <div class="drawer-head"><h3>Garantilerim</h3><button class="drawer-close" onclick="closeDrawer('drawerWarranty')">✕</button></div>
+  <div class="drawer-body">
+    <div class="detail-card">
+      <div class="dh"><b>Su Tesisatı Tamiri</b><span class="status-pill live">12 gün kaldı</span></div>
+      <div class="warranty-bar"><span style="width:8%; background:linear-gradient(90deg,var(--amber),var(--rose));"></span></div>
+      <button class="mini-btn primary" style="margin-top:10px; width:100%;" onclick="quickAsk('Su tesisatı garanti talebi oluşturmak istiyorum.')">Garanti talebi oluştur</button>
+    </div>
+    <div class="detail-card">
+      <div class="dh"><b>Kombi Değişimi</b><span class="status-pill done">8 ay kaldı</span></div>
+      <div class="warranty-bar"><span style="width:70%;"></span></div>
+      <button class="mini-btn" style="margin-top:10px; width:100%;" onclick="showToast('Garanti belgesi indiriliyor…')">Belgeyi indir</button>
+    </div>
+    <div class="detail-card">
+      <div class="dh"><b>Klima Montajı</b><span class="status-pill done">Süresi doldu</span></div>
+      <div class="warranty-bar"><span style="width:100%; background:#d7d7e2;"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pageOverlay" onclick="closeAllDrawers()"></div>
+
+<!-- ============ MODAL: AI CHAT ============ -->
+<div class="modal-overlay" id="aiChatModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="orb-mini"></div>
+      <div class="ttl"><b>AI Ev Asistanı</b><small>Çevrimiçi</small></div>
+      <button class="modal-close" onclick="closeModal('aiChatModal')">✕</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg ai">Merhaba Mehmet Bey. Sorununuzu birlikte çözelim. Ne oldu?</div>
+    </div>
+    <div class="chat-quick" id="chatQuick"></div>
+    <div class="chat-input-row">
+      <input id="modalChatInput" type="text" placeholder="Mesajınızı yazın…" onkeydown="if(event.key==='Enter')sendModalMessage()">
+      <button onclick="sendModalMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: VOICE ASSISTANT ============ -->
+<div class="modal-overlay" id="voiceModal">
+  <div class="modal-box voice-modal-box">
+    <button class="modal-close" style="margin-left:auto; display:flex;" onclick="closeModal('voiceModal')">✕</button>
+    <div class="voice-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg></div>
+    <div class="voice-status" id="voiceStatus">Sizi dinliyorum…</div>
+    <button class="voice-cancel" onclick="closeModal('voiceModal')">İptal et</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DRAWER LOGIC ============ */
+function closeAllDrawers(){
+  document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('show'));
+  document.getElementById('pageOverlay').classList.remove('show');
+}
+function openDrawer(id){
+  closeAllDrawers();
+  document.getElementById(id).classList.add('show');
+  document.getElementById('pageOverlay').classList.add('show');
+}
+function closeDrawer(id){
+  document.getElementById(id).classList.remove('show');
+  document.getElementById('pageOverlay').classList.remove('show');
+}
+
+/* ============ MODAL LOGIC ============ */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ============ TOAST ============ */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ============ FAB ============ */
+function toggleFab(){
+  document.getElementById('fabSub').classList.toggle('hidden');
+}
+
+/* ============ REFERRAL COPY ============ */
+function copyCode(){ showToast('Davet kodu kopyalandı: EVIM-MB214'); }
+
+function quickAskFromDrawer(name){
+  closeAllDrawers();
+  quickAsk(name + ' ile ilgili yeni bir talep oluşturmak istiyorum.');
+}
+
+/* ============ AI CHAT SIMULATION ============ */
+const aiFlow = {
+  steps: [
+    {trigger:'start', ai:'Anladım. Size birkaç soru soracağım. Sorun ne zamandır devam ediyor?', quick:['Bugün başladı','Birkaç gündür var','1 haftadan uzun süredir']},
+    {trigger:'time', ai:'Teşekkürler. Sorunlu bölgenin bir fotoğrafını paylaşabilir misiniz? (isteğe bağlı)', quick:['📷 Fotoğraf ekle','🎥 Video ekle','Şimdilik geç']},
+    {trigger:'media', ai:'Harika, bilgiler yeterli. Yapay zeka analizine göre tahmini işlem süresi 45-60 dakika. Tahmini fiyat aralığınız: <b>₺450 – ₺650</b>', quick:['Fiyatı onayla','Yakındaki ustaları göster']},
+    {trigger:'price', ai:'Bölgenize en yakın 3 usta bulundu: Cem K. (9 dk, ★4.9), Ayşe T. (14 dk, ★4.8), Burak S. (21 dk, ★4.95). Hangisini tercih edersiniz?', quick:['Cem K. — 9 dk','Ayşe T. — 14 dk','En hızlı olanı seç']},
+    {trigger:'final', ai:'Teklif oluşturuldu ✅ Usta yola çıktı, canlı takip panelinden ilerlemesini izleyebilirsiniz.', quick:['Canlı takibi aç','Teşekkürler']}
+  ],
+  index:{}
+};
+
+function pushMsg(container, text, who){
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = text;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+function pushTyping(container){
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  div.id = 'typingIndicator';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+let chatStage = 0;
+function advanceChat(container, quickWrap, userText){
+  pushMsg(container, userText, 'user');
+  if(quickWrap) quickWrap.innerHTML = '';
+  const typingEl = pushTyping(container);
+  setTimeout(()=>{
+    typingEl.remove();
+    let step;
+    if(chatStage === 0){ step = aiFlow.steps[0]; }
+    else if(chatStage === 1){ step = aiFlow.steps[1]; }
+    else if(chatStage === 2){ step = aiFlow.steps[2]; }
+    else if(chatStage === 3){ step = aiFlow.steps[3]; }
+    else { step = aiFlow.steps[4]; }
+    pushMsg(container, step.ai, 'ai');
+    if(quickWrap && step.quick){
+      quickWrap.innerHTML='';
+      step.quick.forEach(q=>{
+        const b = document.createElement('button');
+        b.textContent = q;
+        b.onclick = ()=>{
+          if(q.includes('Canlı takibi')){ closeModal('aiChatModal'); document.querySelector('.tracking-card').scrollIntoView({behavior:'smooth'}); return; }
+          if(q.includes('Teşekkürler')){ quickWrap.innerHTML=''; pushMsg(container,'Rica ederim, başka bir konuda yardımcı olmamı ister misiniz? 😊','ai'); return; }
+          advanceChat(container, quickWrap, q);
+        };
+        quickWrap.appendChild(b);
+      });
+    }
+    chatStage = Math.min(chatStage+1, 4);
+  }, 900);
+}
+
+function sendHeroMessage(){
+  const input = document.getElementById('heroChatInput');
+  const val = input.value.trim();
+  if(!val) return;
+  input.value='';
+  quickAsk(val);
+}
+function quickAsk(text){
+  chatStage = 0;
+  openModal('aiChatModal');
+  const body = document.getElementById('chatBody');
+  const quickWrap = document.getElementById('chatQuick');
+  body.innerHTML = '<div class="msg ai">Merhaba Mehmet Bey. Sorununuzu birlikte çözelim. Ne oldu?</div>';
+  quickWrap.innerHTML = '';
+  setTimeout(()=>advanceChat(body, quickWrap, text), 200);
+}
+function sendModalMessage(){
+  const input = document.getElementById('modalChatInput');
+  const val = input.value.trim();
+  if(!val) return;
+  input.value='';
+  const body = document.getElementById('chatBody');
+  const quickWrap = document.getElementById('chatQuick');
+  advanceChat(body, quickWrap, val);
+}
+
+/* ============ VOICE ASSISTANT SIMULATION ============ */
+function startVoiceDemo(){
+  const status = document.getElementById('voiceStatus');
+  status.textContent = 'Sizi dinliyorum…';
+  setTimeout(()=>{ status.innerHTML = '"Elektrikçi lazım."'; }, 1400);
+  setTimeout(()=>{ status.textContent = 'Anlaşıldı, AI asistana yönlendiriliyorsunuz…'; }, 2600);
+  setTimeout(()=>{ closeModal('voiceModal'); quickAsk('Elektrikçi lazım.'); }, 3600);
+}
+
+/* ============ ETA COUNTDOWN ============ */
+let etaMinutes = 9;
+setInterval(()=>{
+  if(etaMinutes > 1){
+    etaMinutes -= 1;
+    document.getElementById('etaCounter').innerHTML = etaMinutes + ' <span>dk kaldı</span>';
+  }
+}, 15000);
+
+/* nav active state on scroll (simple) */
+document.querySelectorAll('.main-nav a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', ()=>{
+    document.querySelectorAll('.main-nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

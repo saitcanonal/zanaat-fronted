@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZANAAT · Usta Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF0E6;
+    --surface:#FFFFFF;
+    --surface-2:#E5E9DC;
+    --ink:#1B2621;
+    --ink-soft:#5B665D;
+    --ink-faint:#8A9389;
+    --line:#D8DBC9;
+    --primary:#0E4A38;
+    --primary-dark:#0A342A;
+    --primary-soft:#DCE8DF;
+    --accent:#D97B29;
+    --accent-soft:#F6E3C7;
+    --success:#3E8E5D;
+    --danger:#B23A2E;
+    --radius-s:8px;
+    --radius-m:14px;
+    --radius-l:20px;
+    --shadow:0 1px 2px rgba(27,38,33,.06), 0 8px 24px -12px rgba(27,38,33,.14);
+  }
+  html[data-theme="dark"]{
+    --bg:#0F1613;
+    --surface:#182420;
+    --surface-2:#1F2C27;
+    --ink:#EAF1EC;
+    --ink-soft:#9FB5A8;
+    --ink-faint:#69806F;
+    --line:#2A3A33;
+    --primary:#1E8362;
+    --primary-dark:#0A342A;
+    --primary-soft:#1B3A2E;
+    --accent:#E2934C;
+    --accent-soft:#3A2C17;
+    --success:#4FB578;
+    --danger:#E0685C;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 28px -12px rgba(0,0,0,.55);
+  }
+  html[data-theme="dark"] .topbar{background:rgba(15,22,19,.86);}
+  html[data-theme="dark"] .kpi-value small{color:var(--ink-faint);}
+  html[data-theme="dark"] .status-badge.wait{color:#F3C98C;}
+  html[data-theme="dark"] .status-badge.progress{background:#1D3346;color:#8FC4EA;}
+  html[data-theme="dark"] .status-badge.cancel{background:#3A2320;color:#F0A399;}
+  html[data-theme="dark"] .status-badge.warranty{background:#2B2038;color:#C9A6EE;}
+  html[data-theme="dark"] .field input, html[data-theme="dark"] .field select, html[data-theme="dark"] .field textarea{background:var(--surface-2);}
+  html[data-theme="dark"] .chip, html[data-theme="dark"] .tag-pick{background:var(--surface-2);}
+  html[data-theme="dark"] .cal-add{color:var(--ink-faint);}
+  html{transition:background .2s ease;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{background:var(--accent-soft);}
+
+  /* ===== App shell ===== */
+  .app{
+    display:grid;
+    grid-template-columns:236px 1fr 336px;
+    min-height:100vh;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    background:var(--primary);
+    color:#EAF1EC;
+    padding:22px 14px 18px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:4px 10px 22px;
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:9px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .brand-mark svg{width:18px;height:18px;}
+  .brand-name{font-weight:700;font-size:17px;letter-spacing:.02em;}
+  .brand-sub{font-size:10.5px;color:#B9CFC1;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:1px;}
+
+  .nav-group-label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:#8FB2A0;
+    padding:14px 12px 6px;
+    font-weight:600;
+  }
+  .nav{list-style:none;margin:0;padding:0;}
+  .nav-item{margin:2px 0;}
+  .nav-link{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 12px;
+    border-radius:var(--radius-s);
+    font-size:13.5px;
+    font-weight:500;
+    color:#D8E6DC;
+    transition:background .15s ease, color .15s ease;
+    border:0;background:none;width:100%;text-align:left;
+  }
+  .nav-link svg{width:17px;height:17px;flex:none;opacity:.85;}
+  .nav-link:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .nav-link.active{background:var(--accent);color:#2A1602;font-weight:600;}
+  .nav-link.active svg{opacity:1;}
+
+  .sidebar-foot{
+    margin-top:auto;
+    padding:14px 12px 4px;
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .plan-card{
+    background:rgba(255,255,255,.07);
+    border-radius:var(--radius-s);
+    padding:11px 12px;
+    font-size:11.5px;
+    color:#C7DBCD;
+    line-height:1.5;
+  }
+  .plan-card b{color:#fff;display:block;font-size:12.5px;margin-bottom:2px;}
+
+  /* ===== Main ===== */
+  .main{min-width:0;}
+  .topbar{
+    position:sticky;top:0;z-index:5;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 28px;
+    background:rgba(238,240,230,.86);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .greeting-name{font-size:20px;font-weight:600;line-height:1.25;}
+  .greeting-sub{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .topbar-icons{display:flex;align-items:center;gap:8px;}
+  .icon-btn{
+    position:relative;
+    width:38px;height:38px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-soft);
+  }
+  .icon-btn svg{width:18px;height:18px;}
+  .icon-btn:hover{border-color:var(--primary);color:var(--primary);}
+  .icon-btn .dot{
+    position:absolute;top:7px;right:7px;
+    width:7px;height:7px;border-radius:50%;
+    background:var(--accent);border:1.5px solid var(--surface);
+  }
+  .avatar-btn{
+    width:38px;height:38px;border-radius:10px;
+    background:var(--primary-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:var(--primary);font-size:14px;
+    border:1px solid var(--line);
+  }
+
+  .content{padding:24px 28px 60px;}
+
+  /* ===== KPI ticket cards ===== */
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .kpi-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    padding:16px 16px 15px 20px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .kpi-card::before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:var(--primary);
+  }
+  .kpi-card.accent::before{background:var(--accent);}
+  .kpi-card::after{
+    content:"";
+    position:absolute;left:-6px;top:50%;
+    width:12px;height:12px;
+    background:var(--bg);
+    border-radius:50%;
+    transform:translateY(-50%);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .kpi-top{display:flex;align-items:flex-start;justify-content:space-between;}
+  .kpi-label{font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .kpi-icon{width:26px;height:26px;border-radius:7px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;flex:none;}
+  .kpi-card.accent .kpi-icon{background:var(--accent-soft);}
+  .kpi-icon svg{width:14px;height:14px;color:var(--primary);}
+  .kpi-card.accent .kpi-icon svg{color:var(--accent);}
+  .kpi-value{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:600;margin-top:10px;letter-spacing:-.01em;}
+  .kpi-delta{font-size:11.5px;margin-top:5px;font-weight:600;display:flex;align-items:center;gap:4px;}
+  .kpi-delta.up{color:var(--success);}
+  .kpi-delta.down{color:var(--danger);}
+  .kpi-delta span{color:var(--ink-faint);font-weight:500;}
+
+  /* ===== Row: chart + schedule ===== */
+  .row{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start;}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-l);
+    box-shadow:var(--shadow);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 20px 4px;
+  }
+  .panel-title{font-size:15px;font-weight:700;}
+  .panel-sub{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px 4px;}
+  .chip{
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink-soft);
+    font-size:11.5px;font-weight:600;
+    padding:6px 11px;border-radius:100px;
+  }
+  .chip.active{background:var(--primary);border-color:var(--primary);color:#EAF1EC;}
+
+  .chart-wrap{padding:6px 14px 18px;}
+  .chart-value{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;padding:4px 20px 0;}
+  .chart-value small{font-family:'Inter';font-size:12px;color:var(--ink-faint);font-weight:500;margin-left:6px;}
+
+  .schedule-list{padding:8px 14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .job-card{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-s);
+    background:var(--bg);
+  }
+  .job-time{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;font-weight:600;
+    background:var(--primary-soft);color:var(--primary);
+    border-radius:7px;padding:6px 8px;text-align:center;line-height:1.2;
+    flex:none;min-width:46px;
+  }
+  .job-info{flex:1;min-width:0;}
+  .job-name{font-size:13px;font-weight:600;}
+  .job-meta{font-size:11.5px;color:var(--ink-faint);margin-top:1px;}
+  .job-go{
+    flex:none;
+    font-size:11.5px;font-weight:700;
+    background:var(--accent);color:#2A1602;
+    padding:7px 12px;border-radius:8px;border:0;
+  }
+
+  /* ===== AI panel ===== */
+  .ai-panel{
+    background:var(--primary-dark);
+    color:#EAF1EC;
+    padding:20px 18px 18px;
+    position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;
+    overflow-y:auto;
+  }
+  .ai-head{display:flex;align-items:center;gap:9px;margin-bottom:2px;}
+  .ai-avatar{width:30px;height:30px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;}
+  .ai-avatar svg{width:16px;height:16px;color:#2A1602;}
+  .ai-title{font-weight:700;font-size:14.5px;}
+  .ai-live{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#9FCBAE;font-family:'IBM Plex Mono',monospace;margin-top:1px;}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#5FD98A;animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .ai-section-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#88AA97;font-weight:700;margin:20px 0 8px;}
+  .insight-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+  .insight-item{
+    display:flex;gap:9px;align-items:flex-start;
+    font-size:12.5px;line-height:1.45;color:#DCEBE1;
+    background:rgba(255,255,255,.05);
+    border-radius:10px;padding:9px 10px;
+  }
+  .insight-item svg{width:14px;height:14px;flex:none;margin-top:1.5px;color:#7FCB9A;}
+
+  .ai-cta{
+    margin-top:12px;width:100%;
+    background:var(--accent);color:#2A1602;
+    border:0;border-radius:10px;
+    padding:10px;font-weight:700;font-size:12.5px;
+  }
+
+  .tip-card{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;
+    padding:13px 13px 11px;
+    min-height:96px;
+  }
+  .tip-badge{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:#F3C98C;margin-bottom:6px;
+  }
+  .tip-text{font-size:12.5px;line-height:1.5;color:#EAF1EC;}
+  .tip-dots{display:flex;gap:5px;margin-top:10px;}
+  .tip-dots span{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.25);}
+  .tip-dots span.active{background:var(--accent);}
+  .tip-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+
+  .ai-ask{
+    margin-top:auto;
+    padding-top:16px;
+  }
+  .ai-input{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:11px;
+    padding:9px 10px;
+  }
+  .ai-input input{
+    flex:1;background:none;border:0;outline:0;color:#EAF1EC;font-size:12.5px;font-family:'Inter';
+  }
+  .ai-input input::placeholder{color:#7C9C89;}
+  .ai-input button{background:none;border:0;color:#F3C98C;display:flex;}
+  .ai-input button svg{width:16px;height:16px;}
+
+  /* ===== View header + subnav ===== */
+  .view-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .view-title{font-size:22px;font-weight:700;}
+  .view-sub{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .btn{
+    border:0;border-radius:10px;font-weight:700;font-size:12.5px;
+    padding:10px 16px;display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#EAF1EC;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-accent{background:var(--accent);color:#2A1602;}
+  .btn-accent:hover{filter:brightness(1.05);}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-sm{padding:7px 11px;font-size:11.5px;border-radius:8px;}
+
+  .subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .subnav button{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+    font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:100px;
+  }
+  .subnav button.active{background:var(--primary);border-color:var(--primary);color:#EAF1EC;}
+  .subnav button .count{
+    background:rgba(0,0,0,.08);border-radius:100px;padding:1px 6px;margin-left:6px;font-size:10.5px;
+  }
+  .subnav button.active .count{background:rgba(255,255,255,.22);}
+
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+  .surface-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:16px;}
+
+  .status-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:100px;text-transform:uppercase;letter-spacing:.03em;}
+  .status-badge.wait{background:var(--accent-soft);color:#8A5316;}
+  .status-badge.progress{background:#DCE8F2;color:#22587A;}
+  .status-badge.done{background:var(--primary-soft);color:var(--primary);}
+  .status-badge.cancel{background:#F5DCD8;color:var(--danger);}
+  .status-badge.warranty{background:#EDE3F7;color:#6C3FA8;}
+  .status-badge.ok{background:var(--primary-soft);color:var(--success);}
+
+  /* job / quote extended card */
+  .list-card{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;
+    border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);
+    box-shadow:var(--shadow);margin-bottom:10px;flex-wrap:wrap;
+  }
+  .list-card .thumb{
+    width:44px;height:44px;border-radius:10px;flex:none;
+    background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+  }
+  .list-card .grow{flex:1;min-width:160px;}
+  .list-card .name{font-weight:700;font-size:13.5px;}
+  .list-card .meta{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+  .list-card .actions{display:flex;gap:8px;flex:none;}
+
+  /* customer card */
+  .customer-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:16px;cursor:pointer;transition:transform .15s ease,border-color .15s ease;}
+  .customer-card:hover{border-color:var(--primary);transform:translateY(-2px);}
+  .customer-avatar{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#EAF1EC;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px;}
+  .customer-name{font-weight:700;font-size:14px;}
+  .customer-stats{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--ink-soft);}
+  .customer-stats b{display:block;font-size:14px;color:var(--ink);font-family:'IBM Plex Mono',monospace;}
+
+  /* gallery */
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+  .gallery-pair{border-radius:var(--radius-m);overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);}
+  .gallery-imgs{display:grid;grid-template-columns:1fr 1fr;height:130px;}
+  .gallery-imgs .ph{display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;letter-spacing:.05em;text-transform:uppercase;}
+  .gallery-imgs .before{background:linear-gradient(135deg,#8A9389,#5B665D);}
+  .gallery-imgs .after{background:linear-gradient(135deg,var(--primary),var(--primary-dark));}
+  .gallery-info{padding:10px 12px;}
+  .gallery-info .name{font-size:12.5px;font-weight:700;}
+  .gallery-info .meta{font-size:11px;color:var(--ink-faint);margin-top:2px;}
+
+  /* reviews */
+  .review-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:16px;margin-bottom:12px;}
+  .review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .stars{color:var(--accent);font-size:13px;letter-spacing:1px;}
+  .review-text{font-size:13px;line-height:1.55;color:var(--ink);margin-top:8px;}
+  .review-actions{display:flex;gap:8px;margin-top:12px;}
+  .reply-box{display:none;margin-top:10px;gap:8px;}
+  .reply-box.show{display:flex;}
+  .reply-box textarea{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:12.5px;resize:vertical;min-height:44px;}
+  .reply-shown{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px;display:none;}
+  .reply-shown.show{display:block;}
+  .reply-shown b{color:var(--primary);}
+
+  /* messages */
+  .msg-shell{display:grid;grid-template-columns:280px 1fr;gap:14px;height:calc(100vh - 210px);min-height:420px;}
+  .conv-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);overflow-y:auto;padding:8px;}
+  .conv-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;}
+  .conv-item:hover{background:var(--bg);}
+  .conv-item.active{background:var(--primary-soft);}
+  .conv-item .customer-avatar{margin:0;width:38px;height:38px;font-size:12.5px;}
+  .conv-item .grow{min-width:0;flex:1;}
+  .conv-item .name{font-size:12.5px;font-weight:700;}
+  .conv-item .last{font-size:11px;color:var(--ink-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .conv-item .time{font-size:10px;color:var(--ink-faint);flex:none;}
+  .chat-window{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;}
+  .chat-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;}
+  .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .bubble{max-width:70%;padding:9px 12px;border-radius:14px;font-size:12.5px;line-height:1.5;}
+  .bubble.in{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px;}
+  .bubble.out{background:var(--primary);color:#EAF1EC;align-self:flex-end;border-bottom-right-radius:4px;}
+  .bubble.chip-msg{background:var(--accent-soft);color:#8A5316;border:1px solid #EBC98D;align-self:flex-end;font-weight:600;}
+  .chat-foot{padding:12px 14px;border-top:1px solid var(--line);}
+  .chat-tools{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .chat-tools button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;}
+  .chat-tools button svg{width:14px;height:14px;}
+  .chat-tools button:hover{border-color:var(--primary);color:var(--primary);}
+  .chat-input-row{display:flex;gap:8px;align-items:center;}
+  .chat-input-row input{flex:1;border:1px solid var(--line);border-radius:100px;padding:10px 14px;font-size:12.5px;font-family:inherit;}
+  .chat-send{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#EAF1EC;border:0;display:flex;align-items:center;justify-content:center;flex:none;}
+
+  /* calendar */
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+  .cal-day{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);min-height:190px;padding:9px;display:flex;flex-direction:column;gap:6px;}
+  .cal-day-head{font-size:11px;font-weight:700;color:var(--ink-soft);display:flex;justify-content:space-between;}
+  .cal-day-head .today{background:var(--accent);color:#2A1602;border-radius:100px;padding:1px 7px;}
+  .cal-evt{background:var(--primary-soft);color:var(--primary);border-radius:7px;padding:5px 7px;font-size:10.5px;font-weight:600;cursor:grab;line-height:1.35;}
+  .cal-evt.accent{background:var(--accent-soft);color:#8A5316;}
+  .cal-evt.drag-over{opacity:.4;}
+  .cal-day.drop-hover{outline:2px dashed var(--primary);outline-offset:-4px;}
+  .cal-add{border:1.5px dashed var(--line);border-radius:7px;padding:5px 7px;font-size:10.5px;color:var(--ink-faint);text-align:center;background:none;}
+  .cal-add:hover{border-color:var(--primary);color:var(--primary);}
+
+  /* forms */
+  .form-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:20px;margin-bottom:16px;}
+  .form-section h3{margin:0 0 3px;font-size:14.5px;}
+  .form-section .hint{font-size:11.5px;color:var(--ink-faint);margin-bottom:14px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:11.5px;font-weight:600;color:var(--ink-soft);}
+  .field input, .field select, .field textarea{
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;font-family:inherit;background:var(--bg);color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:70px;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--primary);outline-offset:1px;}
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:7px;}
+  .tag-pick{border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:100px;}
+  .tag-pick.on{background:var(--primary);border-color:var(--primary);color:#EAF1EC;}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);}
+  .toggle-row:last-child{border-bottom:0;}
+  .toggle-row .t-label{font-size:12.5px;font-weight:600;}
+  .toggle-row .t-sub{font-size:11px;color:var(--ink-faint);margin-top:1px;}
+  .switch{position:relative;width:40px;height:23px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .switch .track{position:absolute;inset:0;background:var(--line);border-radius:100px;transition:.2s;cursor:pointer;}
+  .switch .track::before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.25);}
+  .switch input:checked + .track{background:var(--primary);}
+  .switch input:checked + .track::before{transform:translateX(17px);}
+
+  .doc-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);}
+  .doc-row:last-child{border-bottom:0;}
+  .doc-row .di{width:32px;height:32px;border-radius:8px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none;}
+  .doc-row .di svg{width:15px;height:15px;}
+  .doc-row .grow{flex:1;font-size:12.5px;font-weight:600;}
+  .doc-row .grow small{display:block;font-weight:500;color:var(--ink-faint);font-size:10.5px;margin-top:1px;}
+
+  table.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .data-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);padding:8px 10px;border-bottom:1px solid var(--line);}
+  .data-table td{padding:11px 10px;border-bottom:1px solid var(--line);}
+  .data-table tr:last-child td{border-bottom:0;}
+
+  /* modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,20,17,.5);z-index:60;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:var(--surface);border-radius:var(--radius-l);width:100%;max-width:460px;max-height:86vh;overflow-y:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;}
+  .modal-head h3{margin:0;font-size:16px;}
+  .modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);}
+  .modal-body{padding:14px 20px 4px;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px 20px;}
+
+  /* dropdown */
+  .dropdown{position:absolute;top:46px;right:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:0 20px 40px -14px rgba(0,0,0,.25);min-width:200px;padding:6px;z-index:40;display:none;}
+  .dropdown.show{display:block;}
+  .dropdown a, .dropdown button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:8px;background:none;border:0;font-size:12.5px;font-weight:600;color:var(--ink);text-align:left;}
+  .dropdown a:hover, .dropdown button:hover{background:var(--bg);}
+  .dropdown svg{width:15px;height:15px;color:var(--ink-soft);flex:none;}
+  .dropdown hr{border:0;border-top:1px solid var(--line);margin:5px 2px;}
+  .dropdown .danger{color:var(--danger);}
+  .dropdown .danger svg{color:var(--danger);}
+  .icon-wrap{position:relative;}
+  .notif-item{padding:10px 10px;border-radius:8px;}
+  .notif-item:hover{background:var(--bg);}
+  .notif-item .nt-title{font-size:12px;font-weight:700;}
+  .notif-item .nt-time{font-size:10.5px;color:var(--ink-faint);margin-top:1px;}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--ink-faint);}
+  .empty-state svg{width:38px;height:38px;margin-bottom:10px;opacity:.6;}
+  .empty-state .et{font-size:13.5px;font-weight:700;color:var(--ink-soft);}
+
+  @media (max-width:980px){
+    .msg-shell{grid-template-columns:1fr;height:auto;}
+    .conv-list{max-height:220px;}
+    .form-grid{grid-template-columns:1fr;}
+    .form-grid.cols-3{grid-template-columns:1fr;}
+    .cal-grid{grid-template-columns:repeat(2,1fr);}
+  }
+
+  /* ===== Mobile nav / fab (hidden on desktop) ===== */
+  .mobile-nav, .ai-fab, .ai-sheet, .ai-sheet-backdrop{display:none;}
+
+  /* ===== Toast ===== */
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+    background:#1B2621;color:#EEF0E6;font-size:12.5px;font-weight:600;
+    padding:10px 16px;border-radius:100px;
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;
+    box-shadow:0 10px 30px -8px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ===== Responsive ===== */
+  @media (max-width:1180px){
+    .app{grid-template-columns:88px 1fr 300px;}
+    .brand-name,.brand-sub,.nav-group-label,.nav-link span,.plan-card{display:none;}
+    .brand{justify-content:center;}
+    .nav-link{justify-content:center;padding:11px;}
+    .sidebar-foot{display:none;}
+  }
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+    .ai-panel{display:none;}
+    .row{grid-template-columns:1fr;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .content{padding:18px 16px 90px;}
+    .topbar{padding:14px 16px;}
+    .mobile-nav{
+      display:flex;justify-content:space-around;align-items:center;
+      position:fixed;bottom:0;left:0;right:0;z-index:20;
+      background:var(--primary);
+      padding:9px 6px calc(9px + env(safe-area-inset-bottom));
+    }
+    .mobile-nav button{
+      background:none;border:0;color:#B9CFC1;
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:9.5px;font-weight:600;padding:4px 8px;border-radius:8px;
+    }
+    .mobile-nav button svg{width:19px;height:19px;}
+    .mobile-nav button.active{color:var(--accent);}
+    .ai-fab{
+      display:flex;align-items:center;justify-content:center;
+      position:fixed;right:16px;bottom:78px;z-index:25;
+      width:52px;height:52px;border-radius:16px;
+      background:var(--accent);border:0;
+      box-shadow:0 12px 24px -8px rgba(217,123,41,.6);
+    }
+    .ai-fab svg{width:22px;height:22px;color:#2A1602;}
+    .ai-sheet-backdrop{
+      display:block;position:fixed;inset:0;background:rgba(15,20,17,.45);
+      z-index:29;opacity:0;pointer-events:none;transition:opacity .2s ease;
+    }
+    .ai-sheet-backdrop.show{opacity:1;pointer-events:auto;}
+    .ai-sheet{
+      display:flex;flex-direction:column;
+      position:fixed;left:0;right:0;bottom:0;z-index:30;
+      max-height:82vh;
+      background:var(--primary-dark);color:#EAF1EC;
+      border-radius:20px 20px 0 0;
+      padding:16px 18px 22px;
+      transform:translateY(105%);
+      transition:transform .28s ease;
+      overflow-y:auto;
+    }
+    .ai-sheet.show{transform:translateY(0);}
+    .sheet-handle{width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 12px;}
+  }
+  @media (max-width:560px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .greeting-name{font-size:17px;}
+  }
+
+  /* ===== Extra: quotes ===== */
+  .quote-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;}
+  .quote-top{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;}
+  .quote-media{display:flex;gap:8px;margin:10px 0;}
+  .quote-media .ph{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--ink-faint),var(--ink-soft));display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex:none;}
+  .quote-meta-row{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin:8px 0 4px;}
+  .quote-meta-row b{color:var(--ink);}
+  .quote-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
+  .quote-form .field{flex:1;min-width:140px;}
+  .quote-form .field.grow2{flex:2;}
+
+  /* ===== Segmented control (calendar view switch etc.) ===== */
+  .segment{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:3px;gap:2px;}
+  .segment button{border:0;background:none;color:var(--ink-soft);font-size:12px;font-weight:600;padding:6px 13px;border-radius:100px;}
+  .segment button.active{background:var(--primary);color:#EAF1EC;}
+
+  /* ===== AI Asistan full page ===== */
+  .ai-page-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;}
+  .coach-card-lt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;}
+  .coach-card-lt .ci-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .coach-card-lt .ci-icon{width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none;}
+  .coach-card-lt .ci-icon svg{width:16px;height:16px;}
+  .coach-card-lt .ci-title{font-weight:700;font-size:13.5px;}
+  .coach-card-lt .ci-text{font-size:12.5px;color:var(--ink-soft);line-height:1.55;}
+  .ai-ask-page{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;box-shadow:var(--shadow);}
+  .ai-ask-page input{flex:1;border:0;background:none;outline:0;font-size:13px;font-family:inherit;}
+
+  /* ===== Rating select (review reply / job detail) ===== */
+  .rating-select{display:flex;gap:4px;font-size:20px;color:var(--line);}
+  .rating-select span.on{color:var(--accent);}
+
+  /* ===== Misc ===== */
+  .divider-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:18px 0 8px;}
+  .stat-mini-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+  .stat-mini{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:14px 16px;}
+  .stat-mini .l{font-size:11.5px;color:var(--ink-soft);font-weight:600;}
+  .stat-mini .v{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;margin-top:6px;}
+  .progress-track{height:8px;border-radius:100px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:8px;}
+  .progress-fill{height:100%;background:var(--primary);border-radius:100px;}
+  .iban-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
+  @media (max-width:980px){
+    .ai-page-grid{grid-template-columns:1fr;}
+    .stat-mini-row{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2A1602" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ZANAAT</div>
+        <div class="brand-sub">Usta Paneli</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Genel</div>
+    <ul class="nav">
+      <li class="nav-item"><button class="nav-link active" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg><span>Dashboard</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="isler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="2.2"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg><span>İşler</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="teklifler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 4.2 7.05"/><path d="M4 12v6M4 12l3-3M4 12l3 3"/></svg><span>Teklifler</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="takvim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg><span>Takvim</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="mesajlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4.5 3.5V6.5Z"/></svg><span>Mesajlar</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="raporlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M12 19V5M19 19v-6"/><path d="M3 19h18"/></svg><span>Raporlar</span></button></li>
+    </ul>
+
+    <div class="nav-group-label">İlişkiler</div>
+    <ul class="nav">
+      <li class="nav-item"><button class="nav-link" data-nav="musteriler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><path d="M2.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M15.7 13.5a5.6 5.6 0 0 1 5.8 5.5"/></svg><span>Müşteriler</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="calisanlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5"/><path d="M6 9a6 6 0 0 1 12 0v1a6 6 0 0 1-12 0Z"/></svg><span>Çalışanlar</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="galeri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17.5 9.5 13l3 2.5 3.5-4L20.5 17"/></svg><span>Galeri</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="degerlendirmeler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6-4.3-4.2 6-.9L12 3.5Z"/></svg><span>Değerlendirmeler</span></button></li>
+    </ul>
+
+    <div class="nav-group-label">Finans</div>
+    <ul class="nav">
+      <li class="nav-item"><button class="nav-link" data-nav="odemeler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12.5" rx="2.2"/><path d="M3.5 10.5h17"/><path d="M7 15h4"/></svg><span>Ödemeler</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="faturalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3v14l-2.2-1.3L13.6 21l-2.2-1.3L9.2 21 7 19.7 6 20.2Z"/><path d="M8.5 9.5h7M8.5 13h7"/></svg><span>Faturalar</span></button></li>
+    </ul>
+
+    <div class="nav-group-label">Sistem</div>
+    <ul class="nav">
+      <li class="nav-item"><button class="nav-link" data-nav="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg><span>AI Asistan</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="firma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v15.5"/><path d="M13 10h5a1 1 0 0 1 1 1v9.5M8 8h.01M8 11h.01M8 14h.01M16.5 13.5h.01M16.5 16.5h.01"/></svg><span>Firma Profili</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-nav="ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg><span>Ayarlar</span></button></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="plan-card">
+        <b>Ustalık Paketi</b>
+        Profilin doğrulandı. 12 belgeden 12'si onaylı.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="greeting-name">Günaydın, Mehmet Usta 👋</div>
+        <div class="greeting-sub">Bugünkü programın hazır — 8 iş seni bekliyor.</div>
+      </div>
+      <div class="topbar-icons">
+        <div class="icon-wrap">
+          <button class="icon-btn" id="notifBtn" title="Bildirimler" aria-label="Bildirimler"><span class="dot"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 4.5 1.5 6 2 7H4c.5-1 2-2.5 2-7Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          </button>
+          <div class="dropdown" id="notifDropdown">
+            <div class="notif-item"><div class="nt-title">Yeni iş talebi: Priz Değişimi</div><div class="nt-time">5 dakika önce · Kadıköy</div></div>
+            <div class="notif-item"><div class="nt-title">Ahmet Yılmaz mesaj gönderdi</div><div class="nt-time">22 dakika önce</div></div>
+            <div class="notif-item"><div class="nt-title">Ödemen hesabına geçti: 650 TL</div><div class="nt-time">1 saat önce</div></div>
+            <div class="notif-item"><div class="nt-title">Yeni değerlendirme: ⭐⭐⭐⭐⭐</div><div class="nt-time">Bugün 09:12</div></div>
+            <hr>
+            <button data-nav="raporlar">Tüm bildirimleri gör</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="aiTopBtn" title="AI Asistan" aria-label="AI Asistan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsTopBtn" title="Ayarlar" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Açık / Koyu Tema" aria-label="Tema Değiştir">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.55 1.55M17.85 17.85l1.55 1.55M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.55-1.55M17.85 6.15l1.55-1.55"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M20.5 14.8A8.5 8.5 0 1 1 9.2 3.5a7 7 0 0 0 11.3 11.3Z"/></svg>
+        </button>
+        <div class="icon-wrap">
+          <button class="avatar-btn" id="avatarBtn" title="Profil">MU</button>
+          <div class="dropdown" id="avatarDropdown" style="min-width:210px;">
+            <div style="padding:10px 10px 8px;">
+              <div style="font-weight:700;font-size:13px;">Mehmet Usta</div>
+              <div style="font-size:11px;color:var(--ink-faint);">ZANAAT Elektrik & Klima</div>
+            </div>
+            <hr>
+            <button data-nav="firma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v15.5"/><path d="M13 10h5a1 1 0 0 1 1 1v9.5"/></svg>Firma Profili</button>
+            <button data-nav="ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>Ayarlar</button>
+            <hr>
+            <button class="danger" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Çıkış Yap</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <div id="view-dashboard">
+      <!-- KPI cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Bugünkü İşler</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="2.2"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg></div>
+          </div>
+          <div class="kpi-value">8</div>
+          <div class="kpi-delta up">↑ 2 <span>dünden</span></div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-top"><span class="kpi-label">Bekleyen Teklifler</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 4.2 7.05"/><path d="M4 12v6M4 12l3-3M4 12l3 3"/></svg></div>
+          </div>
+          <div class="kpi-value">15</div>
+          <div class="kpi-delta"><span>yanıt bekliyor</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Bu Ay Kazanç</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c0-1.9-2.2-3-5-3s-5 1.4-5 3.2c0 4.3 10 2 10 6.3 0 1.8-2.2 3-5 3s-5-1-5-3"/></svg></div>
+          </div>
+          <div class="kpi-value">128.450 <small class="mono" style="font-size:13px;color:var(--ink-faint);">TL</small></div>
+          <div class="kpi-delta up">↑ %12 <span>geçen aya göre</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Tamamlanan İş</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></div>
+          </div>
+          <div class="kpi-value">684</div>
+          <div class="kpi-delta"><span>toplam iş</span></div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-top"><span class="kpi-label">Ortalama Puan</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6-4.3-4.2 6-.9L12 3.5Z"/></svg></div>
+          </div>
+          <div class="kpi-value">4.9</div>
+          <div class="kpi-delta"><span>684 değerlendirme</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Profil Görüntülenme</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></div>
+          </div>
+          <div class="kpi-value">3.284</div>
+          <div class="kpi-delta up">↑ %8 <span>bu hafta</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">İptal Oranı</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg></div>
+          </div>
+          <div class="kpi-value">%2</div>
+          <div class="kpi-delta down">↓ %0.4 <span>iyileşti</span></div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-top"><span class="kpi-label">Yanıt Süresi</span>
+            <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+          </div>
+          <div class="kpi-value">4 <small class="mono" style="font-size:13px;color:var(--ink-faint);">dk</small></div>
+          <div class="kpi-delta up">↑ hızlı <span>ort. altı</span></div>
+        </div>
+      </div>
+
+      <!-- Chart + schedule -->
+      <div class="row">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Bu Hafta</div>
+              <div class="panel-sub">Pzt – Paz</div>
+            </div>
+          </div>
+          <div class="chip-row" id="chipRow">
+            <button class="chip active" data-metric="kazanc">Kazanç</button>
+            <button class="chip" data-metric="isSayisi">İş Sayısı</button>
+            <button class="chip" data-metric="yeniMusteri">Yeni Müşteri</button>
+            <button class="chip" data-metric="iptaller">İptaller</button>
+            <button class="chip" data-metric="donusum">Teklif Dönüşümü</button>
+          </div>
+          <div class="chart-value" id="chartValue">128.450 <small>TL toplam</small></div>
+          <div class="chart-wrap">
+            <svg id="chartSvg" viewBox="0 0 560 200" width="100%" height="200" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Bugünün Programı</div>
+              <div class="panel-sub">3 iş güncel, saat 14.00 boş</div>
+            </div>
+          </div>
+          <div class="schedule-list">
+            <div class="job-card">
+              <div class="job-time">09:00</div>
+              <div class="job-info"><div class="job-name">Ahmet Yılmaz</div><div class="job-meta">Kombi Arıza · Üsküdar</div></div>
+              <button class="job-go">Git</button>
+            </div>
+            <div class="job-card">
+              <div class="job-time">11:30</div>
+              <div class="job-info"><div class="job-name">Elif Kaya</div><div class="job-meta">Elektrik Tesisatı · Beşiktaş</div></div>
+              <button class="job-go">Git</button>
+            </div>
+            <div class="job-card">
+              <div class="job-time">15:30</div>
+              <div class="job-info"><div class="job-name">Ahmet Yılmaz</div><div class="job-meta">Klima Bakımı · Kadıköy · 650 TL</div></div>
+              <button class="job-go">Git</button>
+            </div>
+            <div class="job-card">
+              <div class="job-time">17:00</div>
+              <div class="job-info"><div class="job-name">Sena Demir</div><div class="job-meta">Priz Değişimi · Kadıköy</div></div>
+              <button class="job-go">Git</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div><!-- /view-dashboard -->
+
+      <div id="view-container" style="display:none;"></div>
+
+    </section>
+  </div>
+
+  <!-- ===== AI panel (desktop) ===== -->
+  <aside class="ai-panel" id="aiPanelDesktop"></aside>
+</div>
+
+<!-- ===== Mobile nav ===== -->
+<nav class="mobile-nav">
+  <button class="active" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>Panel</button>
+  <button data-nav="isler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="2.2"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg>İşler</button>
+  <button data-nav="takvim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg>Takvim</button>
+  <button data-nav="mesajlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4.5 3.5V6.5Z"/></svg>Mesajlar</button>
+  <button data-nav="ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg>Ayarlar</button>
+</nav>
+
+<button class="ai-fab" id="aiFab" aria-label="AI Asistanı Aç">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>
+</button>
+<div class="ai-sheet-backdrop" id="aiBackdrop"></div>
+<div class="ai-sheet" id="aiSheet"><div class="sheet-handle"></div><div id="aiPanelMobile"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <div class="modal-head"><h3 id="modalTitle">Başlık</h3><button class="modal-close" id="modalCloseBtn" aria-label="Kapat">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<template id="aiPanelTpl">
+  <div class="ai-head">
+    <div class="ai-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+    <div>
+      <div class="ai-title">AI Asistan</div>
+      <div class="ai-live"><span class="live-dot"></span>ustanı dinliyor</div>
+    </div>
+  </div>
+
+  <div class="ai-section-label">Bugün</div>
+  <ul class="insight-list">
+    <li class="insight-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Bugün 3 yeni iş var.</li>
+    <li class="insight-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Elektrik işleri bu hafta %18 arttı.</li>
+    <li class="insight-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Saat 14.00 takvimde boş görünüyor.</li>
+    <li class="insight-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>Yakınındaki 4 müşteriye teklif gönderebilirsin.</li>
+  </ul>
+  <button class="ai-cta">Boş Saate Teklif Gönder</button>
+
+  <div class="ai-section-label">AI İş Koçu</div>
+  <div class="tip-card">
+    <div class="tip-badge">💡 Öneri <span id="tipIndex">1/5</span></div>
+    <div class="tip-text" id="tipText">Profil fotoğrafını güncellediğinde teklif kabul oranı artabilir.</div>
+    <div class="tip-nav">
+      <div class="tip-dots" id="tipDots"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" id="tipPrev" style="width:28px;height:28px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#EAF1EC;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn" id="tipNext" style="width:28px;height:28px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#EAF1EC;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-ask">
+    <div class="ai-section-label" style="margin-top:0;">Sor</div>
+    <div class="ai-input">
+      <input type="text" placeholder="Bu ay neden kazancım düştü?" />
+      <button aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<script>
+  // ---- mount AI panel content into desktop + mobile slots ----
+  var tpl = document.getElementById('aiPanelTpl').content;
+  document.getElementById('aiPanelDesktop').appendChild(tpl.cloneNode(true));
+  document.getElementById('aiPanelMobile').appendChild(document.getElementById('aiPanelTpl').content.cloneNode(true));
+
+  // ---- toast ----
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  // ================= THEME (light/dark) =================
+  var sunIcon = document.getElementById('themeIconSun');
+  var moonIcon = document.getElementById('themeIconMoon');
+  function applyTheme(mode){
+    document.documentElement.setAttribute('data-theme', mode);
+    sunIcon.style.display = mode === 'dark' ? 'none' : '';
+    moonIcon.style.display = mode === 'dark' ? '' : 'none';
+    try{ localStorage.setItem('zanaat-theme', mode); }catch(e){}
+  }
+  var startTheme = 'light';
+  try{ startTheme = localStorage.getItem('zanaat-theme') || 'light'; }catch(e){}
+  applyTheme(startTheme);
+  document.getElementById('themeToggleBtn').addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(cur);
+    showToast(cur === 'dark' ? 'Koyu tema açıldı' : 'Açık tema açıldı');
+  });
+
+  // ================= NAV SYSTEM =================
+  var navLabels = {
+    dashboard:'Dashboard', isler:'İşler', teklifler:'Teklifler', takvim:'Takvim',
+    mesajlar:'Mesajlar', raporlar:'Raporlar', musteriler:'Müşteriler', calisanlar:'Çalışanlar',
+    galeri:'Galeri', degerlendirmeler:'Değerlendirmeler', odemeler:'Ödemeler', faturalar:'Faturalar',
+    ai:'AI Asistan', firma:'Firma Profili', ayarlar:'Ayarlar'
+  };
+  var viewDashboard = document.getElementById('view-dashboard');
+  var viewContainer = document.getElementById('view-container');
+
+  function setActiveNav(key){
+    document.querySelectorAll('.nav-link').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-nav')===key); });
+    document.querySelectorAll('.mobile-nav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-nav')===key); });
+  }
+
+  function goto(key){
+    closeAllDropdowns();
+    closeSheet();
+    setActiveNav(key);
+    if(key === 'dashboard'){
+      viewDashboard.style.display = '';
+      viewContainer.style.display = 'none';
+    } else {
+      viewDashboard.style.display = 'none';
+      viewContainer.style.display = '';
+      renderView(key);
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.addEventListener('click', function(e){
+    var navBtn = e.target.closest('[data-nav]');
+    if(navBtn){ goto(navBtn.getAttribute('data-nav')); }
+  });
+
+  // ================= DROPDOWNS =================
+  function closeAllDropdowns(){
+    document.querySelectorAll('.dropdown.show').forEach(function(d){ d.classList.remove('show'); });
+  }
+  function toggleDropdown(btnId, dropId){
+    var btn = document.getElementById(btnId), dd = document.getElementById(dropId);
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var wasOpen = dd.classList.contains('show');
+      closeAllDropdowns();
+      if(!wasOpen) dd.classList.add('show');
+    });
+  }
+  toggleDropdown('notifBtn','notifDropdown');
+  toggleDropdown('avatarBtn','avatarDropdown');
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.icon-wrap')) closeAllDropdowns();
+  });
+  document.getElementById('settingsTopBtn').addEventListener('click', function(){ goto('ayarlar'); });
+  document.getElementById('aiTopBtn').addEventListener('click', function(){
+    if(window.innerWidth <= 980){ openSheet(); }
+    else {
+      var p = document.getElementById('aiPanelDesktop');
+      p.style.boxShadow = 'inset 0 0 0 2px var(--accent)';
+      p.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(function(){ p.style.boxShadow=''; }, 900);
+    }
+  });
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    closeAllDropdowns();
+    showToast('Çıkış yapıldı (demo)');
+  });
+
+  // ================= MODAL =================
+  var modalBackdrop = document.getElementById('modalBackdrop');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalBody = document.getElementById('modalBody');
+  var modalFoot = document.getElementById('modalFoot');
+  function openModal(title, bodyHtml, footHtml){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml;
+    modalFoot.innerHTML = footHtml || '';
+    modalBackdrop.classList.add('show');
+  }
+  function closeModal(){ modalBackdrop.classList.remove('show'); }
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', function(e){ if(e.target === modalBackdrop) closeModal(); });
+
+  function confirmDialog(title, msg, confirmLabel, onConfirm, danger){
+    openModal(title, '<p style="font-size:13px;line-height:1.6;color:var(--ink-soft);margin:0;">'+msg+'</p>',
+      '<button class="btn btn-ghost" onclick="closeModal()">Vazgeç</button>' +
+      '<button class="btn '+(danger?'btn-danger':'btn-primary')+'" id="confirmYesBtn">'+confirmLabel+'</button>');
+    document.getElementById('confirmYesBtn').addEventListener('click', function(){ closeModal(); onConfirm(); });
+  }
+  window.closeModal = closeModal;
+
+  // ---- AI mobile sheet ----
+  var fab = document.getElementById('aiFab'), sheet = document.getElementById('aiSheet'), backdrop = document.getElementById('aiBackdrop');
+  function openSheet(){ sheet.classList.add('show'); backdrop.classList.add('show'); }
+  function closeSheet(){ sheet.classList.remove('show'); backdrop.classList.remove('show'); }
+  fab.addEventListener('click', openSheet);
+  backdrop.addEventListener('click', closeSheet);
+
+  // ---- job "Git" buttons ----
+  document.querySelectorAll('.job-go').forEach(function(b){
+    b.addEventListener('click', function(){ showToast('Yol tarifi açılıyor…'); });
+  });
+  document.querySelectorAll('.ai-cta').forEach(function(b){
+    b.addEventListener('click', function(){ showToast('Teklif taslağı hazırlandı'); });
+  });
+
+  // ---- AI coach tips carousel (mounted twice, sync both) ----
+  var tips = [
+    "Profil fotoğrafını güncellediğinde teklif kabul oranı artabilir.",
+    "Müşterilere ortalama 3 dakikada cevap veren ustalar %27 daha fazla iş alıyor.",
+    "Cumartesi hizmet açarsan bu bölgede aylık yaklaşık 18 ek iş alma potansiyelin var.",
+    "Öncesi-sonrası galerine 10 yeni fotoğraf ekle; profil görüntülenmeleri artabilir.",
+    "Bu ay klima kategorisinde talep yükseldi. Bu kategoriyi öne çıkarman önerilir."
+  ];
+  var tipIdx = 0;
+  function renderDots(container){
+    container.innerHTML = '';
+    tips.forEach(function(_, i){
+      var d = document.createElement('span');
+      if(i===tipIdx) d.className = 'active';
+      container.appendChild(d);
+    });
+  }
+  function updateTips(){
+    document.querySelectorAll('#tipText').forEach(function(el){ el.textContent = tips[tipIdx]; });
+    document.querySelectorAll('#tipIndex').forEach(function(el){ el.textContent = (tipIdx+1)+'/'+tips.length; });
+    document.querySelectorAll('#tipDots').forEach(renderDots);
+  }
+  document.querySelectorAll('#tipNext').forEach(function(b){ b.addEventListener('click', function(){ tipIdx=(tipIdx+1)%tips.length; updateTips(); }); });
+  document.querySelectorAll('#tipPrev').forEach(function(b){ b.addEventListener('click', function(){ tipIdx=(tipIdx-1+tips.length)%tips.length; updateTips(); }); });
+  updateTips();
+  setInterval(function(){ tipIdx=(tipIdx+1)%tips.length; updateTips(); }, 6000);
+
+  // ---- weekly chart ----
+  var days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  var datasets = {
+    kazanc:      { data:[12500,15800,9800,18200,22100,26900,23150], color:'#0E4A38', fmt:function(v){return v.toLocaleString('tr-TR')+' TL';}, total:function(a){return a.reduce((x,y)=>x+y,0).toLocaleString('tr-TR')+' TL toplam';} },
+    isSayisi:    { data:[3,4,2,5,6,7,5], color:'#D97B29', fmt:function(v){return v+' iş';}, total:function(a){return a.reduce((x,y)=>x+y,0)+' iş bu hafta';} },
+    yeniMusteri: { data:[1,2,1,3,2,4,2], color:'#3E8E5D', fmt:function(v){return v+' müşteri';}, total:function(a){return a.reduce((x,y)=>x+y,0)+' yeni müşteri';} },
+    iptaller:    { data:[0,1,0,1,0,2,1], color:'#B23A2E', fmt:function(v){return v+' iptal';}, total:function(a){return a.reduce((x,y)=>x+y,0)+' iptal bu hafta';} },
+    donusum:     { data:[40,55,35,60,58,70,62], color:'#0E4A38', fmt:function(v){return '%'+v;}, total:function(a){return '%'+Math.round(a.reduce((x,y)=>x+y,0)/a.length)+' ortalama dönüşüm';} }
+  };
+
+  function drawChart(key){
+    var d = datasets[key];
+    var W = 560, H = 200, padL = 30, padR = 10, padT = 14, padB = 24;
+    var max = Math.max.apply(null, d.data), min = Math.min.apply(null, d.data);
+    if(max===min){ max = max+1; }
+    var range = max - min;
+    var stepX = (W - padL - padR) / (d.data.length - 1);
+    var pts = d.data.map(function(v,i){
+      var x = padL + i*stepX;
+      var y = padT + (H - padT - padB) * (1 - (v-min)/range);
+      return [x,y];
+    });
+    var line = pts.map(function(p,i){ return (i===0?'M':'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length-1][0].toFixed(1) + ' ' + (H-padB) + ' L' + pts[0][0].toFixed(1) + ' ' + (H-padB) + ' Z';
+
+    var gridLines = '';
+    for(var g=0; g<4; g++){
+      var gy = padT + (H-padT-padB) * (g/3);
+      gridLines += '<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'" stroke="#D8DBC9" stroke-width="1" stroke-dasharray="3 4"/>';
+    }
+    var dots = pts.map(function(p,i){
+      return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#fff" stroke="'+d.color+'" stroke-width="2.4"/>' +
+             '<text x="'+p[0].toFixed(1)+'" y="'+(H-6)+'" font-size="10.5" fill="#8A9389" text-anchor="middle" font-family="Inter">'+days[i]+'</text>';
+    }).join('');
+
+    var svg = document.getElementById('chartSvg');
+    svg.innerHTML =
+      '<defs><linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="'+d.color+'" stop-opacity="0.22"/>' +
+        '<stop offset="100%" stop-color="'+d.color+'" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      gridLines +
+      '<path d="'+area+'" fill="url(#fillGrad)"/>' +
+      '<path d="'+line+'" fill="none" stroke="'+d.color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots;
+
+    document.getElementById('chartValue').innerHTML = d.fmt(d.data[d.data.length-1]).replace(/^/, '') + ' <small>' + d.total(d.data) + '</small>';
+  }
+  drawChart('kazanc');
+
+  document.querySelectorAll('#chipRow .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#chipRow .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      drawChart(chip.getAttribute('data-metric'));
+    });
+  });
+
+
+  // ================= PAGE VIEWS (İşlerim, Teklifler, Takvim, Mesajlar, Müşteriler, Çalışanlar, Galeri, Değerlendirmeler, Ödemeler, Faturalar, Raporlar, AI Asistan, Firma Profili, Ayarlar) =================
+// ================= VIEW DATA =================
+var D = {
+  jobs: {
+    bekleyen: [
+      {id:'j1', name:'Sena Demir', init:'SD', service:'Priz Değişimi', address:'Kadıköy, İstanbul', date:'17 Tem 2026', time:'17:00', price:'350 TL'},
+      {id:'j2', name:'Burak Aksoy', init:'BA', service:'Aydınlatma Montajı', address:'Ataşehir, İstanbul', date:'18 Tem 2026', time:'10:30', price:'620 TL'},
+      {id:'j3', name:'Naz Yıldırım', init:'NY', service:'Sigorta Panosu Kontrolü', address:'Maltepe, İstanbul', date:'19 Tem 2026', time:'13:00', price:'400 TL'},
+      {id:'j4', name:'Onur Kılıç', init:'OK', service:'Klima Montajı', address:'Kartal, İstanbul', date:'20 Tem 2026', time:'09:00', price:'1.450 TL'}
+    ],
+    devam: [
+      {id:'j5', name:'Ahmet Yılmaz', init:'AY', service:'Kombi Arıza Onarımı', address:'Üsküdar, İstanbul', date:'17 Tem 2026', time:'09:00', price:'450 TL'},
+      {id:'j6', name:'Elif Kaya', init:'EK', service:'Elektrik Tesisatı Yenileme', address:'Beşiktaş, İstanbul', date:'17 Tem 2026', time:'11:30', price:'2.100 TL'},
+      {id:'j7', name:'Ahmet Yılmaz', init:'AY', service:'Klima Bakımı', address:'Kadıköy, İstanbul', date:'17 Tem 2026', time:'15:30', price:'650 TL'}
+    ],
+    tamamlanan: [
+      {id:'j8', name:'Merve Öz', init:'MÖ', service:'Priz ve Anahtar Değişimi', address:'Şişli, İstanbul', date:'12 Tem 2026', time:'14:00', price:'380 TL'},
+      {id:'j9', name:'Kerem Şahin', init:'KŞ', service:'Kombi Bakımı', address:'Ümraniye, İstanbul', date:'10 Tem 2026', time:'10:00', price:'500 TL'},
+      {id:'j10', name:'Aslı Tan', init:'AT', service:'Klima Gaz Dolumu', address:'Bakırköy, İstanbul', date:'8 Tem 2026', time:'16:30', price:'900 TL'},
+      {id:'j11', name:'Deniz Aydın', init:'DA', service:'Aydınlatma Tesisatı', address:'Kadıköy, İstanbul', date:'5 Tem 2026', time:'11:00', price:'1.200 TL'}
+    ],
+    iptal: [
+      {id:'j12', name:'Ozan Er', init:'OE', service:'Priz Değişimi', address:'Pendik, İstanbul', date:'3 Tem 2026', time:'10:00', price:'300 TL', note:'Müşteri iptal etti'},
+      {id:'j13', name:'Gül Aksu', init:'GA', service:'Klima Montajı', address:'Sarıyer, İstanbul', date:'1 Tem 2026', time:'14:30', price:'1.300 TL', note:'Adres uyuşmazlığı'}
+    ],
+    garanti: [
+      {id:'j14', name:'Ahmet Yılmaz', init:'AY', service:'Kombi Arıza Onarımı — Garanti', address:'Üsküdar, İstanbul', date:'2 Tem 2026', time:'09:00', price:'0 TL', note:'12 ay parça garantisi'},
+      {id:'j15', name:'Elif Kaya', init:'EK', service:'Elektrik Tesisatı — Garanti', address:'Beşiktaş, İstanbul', date:'20 Haz 2026', time:'13:00', price:'0 TL', note:'24 ay işçilik garantisi'}
+    ]
+  },
+  quotes: [
+    {id:'q1', name:'Tarık Bulut', init:'TB', desc:'Mutfakta priz kıvılcım yapıyor, acil bakılması lazım.', distance:'2.4 km', duration:'~40 dk'},
+    {id:'q2', name:'Ceyda Arslan', init:'CA', desc:'Salon klimasından su damlıyor, temizlik/bakım gerekiyor.', distance:'5.1 km', duration:'~35 dk'},
+    {id:'q3', name:'Fatih Kurt', init:'FK', desc:'Yeni ofis için 6 adet aydınlatma armatürü montajı isteniyor.', distance:'8.7 km', duration:'~1 sa 30 dk'},
+    {id:'q4', name:'Selin Doğan', init:'SD', desc:'Kombi hiç ısınmıyor, ekranda E10 hata kodu var.', distance:'3.9 km', duration:'~50 dk'}
+  ],
+  customers: [
+    {id:'c1', name:'Ahmet Yılmaz', init:'AY', jobs:6, last:'17 Tem 2026', rating:'5.0', note:'Düzenli bakım müşterisi, sabah saatlerini tercih ediyor.'},
+    {id:'c2', name:'Elif Kaya', init:'EK', jobs:3, last:'17 Tem 2026', rating:'4.7', note:'Site yönetimi üzerinden ulaşılıyor, önce arayın.'},
+    {id:'c3', name:'Merve Öz', init:'MÖ', jobs:2, last:'12 Tem 2026', rating:'5.0', note:''},
+    {id:'c4', name:'Kerem Şahin', init:'KŞ', jobs:4, last:'10 Tem 2026', rating:'4.8', note:'Yıllık kombi bakım anlaşması var.'},
+    {id:'c5', name:'Aslı Tan', init:'AT', jobs:1, last:'8 Tem 2026', rating:'4.5', note:''},
+    {id:'c6', name:'Deniz Aydın', init:'DA', jobs:5, last:'5 Tem 2026', rating:'4.9', note:'Apartman yöneticisi, toplu iş verebiliyor.'}
+  ],
+  employees: [
+    {id:'e1', name:'Kaan Er', init:'KE', role:'Kalfa · Elektrik', jobs:142, status:'Sahada'},
+    {id:'e2', name:'Yusuf Polat', init:'YP', role:'Çırak · Klima', jobs:58, status:'Müsait'},
+    {id:'e3', name:'Barış Koç', init:'BK', role:'Kalfa · Tesisat', jobs:97, status:'İzinli'}
+  ],
+  gallery: [
+    {id:'g1', name:'Kombi Arıza Onarımı', meta:'Ahmet Yılmaz · Üsküdar'},
+    {id:'g2', name:'Elektrik Tesisatı Yenileme', meta:'Elif Kaya · Beşiktaş'},
+    {id:'g3', name:'Klima Montajı', meta:'Onur Kılıç · Kartal'},
+    {id:'g4', name:'Aydınlatma Tesisatı', meta:'Deniz Aydın · Kadıköy'},
+    {id:'g5', name:'Priz ve Anahtar Değişimi', meta:'Merve Öz · Şişli'},
+    {id:'g6', name:'Klima Gaz Dolumu', meta:'Aslı Tan · Bakırköy'}
+  ],
+  reviews: [
+    {id:'r1', name:'Ahmet Yılmaz', init:'AY', stars:5, date:'15 Tem 2026', text:'Zamanında geldi, arızayı hızlıca çözdü. Kesinlikle tavsiye ederim.', reply:''},
+    {id:'r2', name:'Elif Kaya', init:'EK', stars:5, date:'12 Tem 2026', text:'Çok titiz çalıştı, ortalığı temiz bıraktı. Teşekkürler!', reply:'Teşekkür ederiz Elif Hanım, memnun kaldığınıza sevindik.'},
+    {id:'r3', name:'Merve Öz', init:'MÖ', stars:4, date:'10 Tem 2026', text:'İşçilik iyiydi ama biraz geç kaldı.', reply:''},
+    {id:'r4', name:'Kerem Şahin', init:'KŞ', stars:5, date:'6 Tem 2026', text:'Yıllardır aynı ustayı kullanıyorum, hiç sorun yaşamadım.', reply:''}
+  ],
+  payments: [
+    {id:'p1', date:'15 Tem 2026', desc:'Kombi Arıza Onarımı — Ahmet Yılmaz', amount:'+450 TL', status:'Tamamlandı'},
+    {id:'p2', date:'12 Tem 2026', desc:'Priz ve Anahtar Değişimi — Merve Öz', amount:'+380 TL', status:'Tamamlandı'},
+    {id:'p3', date:'10 Tem 2026', desc:'Kombi Bakımı — Kerem Şahin', amount:'+500 TL', status:'Tamamlandı'},
+    {id:'p4', date:'18 Tem 2026', desc:'Aydınlatma Montajı — Burak Aksoy', amount:'620 TL', status:'Bekliyor'}
+  ],
+  invoices: [
+    {id:'INV-2026-104', date:'15 Tem 2026', customer:'Ahmet Yılmaz', amount:'450 TL', status:'Ödendi'},
+    {id:'INV-2026-103', date:'12 Tem 2026', customer:'Merve Öz', amount:'380 TL', status:'Ödendi'},
+    {id:'INV-2026-102', date:'10 Tem 2026', customer:'Kerem Şahin', amount:'500 TL', status:'Ödendi'},
+    {id:'INV-2026-101', date:'5 Tem 2026', customer:'Deniz Aydın', amount:'1.200 TL', status:'Taslak'}
+  ],
+  conversations: [
+    {id:'m1', name:'Ahmet Yılmaz', init:'AY', last:'Yarın saat kaçta gelirsiniz?', time:'09:41', unread:true},
+    {id:'m2', name:'Elif Kaya', init:'EK', last:'Teşekkürler, harika oldu 🙏', time:'Dün', unread:false},
+    {id:'m3', name:'Sena Demir', init:'SD', last:'Fotoğrafı gönderdim, bakar mısınız?', time:'Dün', unread:true},
+    {id:'m4', name:'Tarık Bulut', init:'TB', last:'Konumumu paylaşıyorum.', time:'Pzt', unread:false},
+    {id:'m5', name:'Merve Öz', init:'MÖ', last:'Ses kaydını dinledim, tamam.', time:'Paz', unread:false}
+  ]
+};
+
+function emptyState(msg){
+  return '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg><div class="et">'+msg+'</div></div>';
+}
+
+// ---------- İşlerim ----------
+function tplIsler(){
+  var tabs = [['bekleyen','Bekleyen'],['devam','Devam Eden'],['tamamlanan','Tamamlanan'],['iptal','İptal Edilen'],['garanti','Garanti Kapsamında']];
+  var subnav = tabs.map(function(t){
+    return '<button class="'+(t[0]==='bekleyen'?'active':'')+'" data-jobtab="'+t[0]+'" onclick="showJobTab(\''+t[0]+'\')">'+t[1]+' <span class="count">'+D.jobs[t[0]].length+'</span></button>';
+  }).join('');
+  return '' +
+  '<div class="view-header">' +
+    '<div><div class="view-title">İşlerim</div><div class="view-sub">Tüm işlerini tek yerden yönet.</div></div>' +
+    '<button class="btn btn-primary" onclick="showToast(\'Yeni iş formu açılıyor…\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Manuel İş Ekle</button>' +
+  '</div>' +
+  '<div class="subnav" id="jobsSubnav">'+subnav+'</div>' +
+  '<div id="jobsListWrap"></div>';
+}
+function jobCardHtml(j, tabKey){
+  var statusMap = {bekleyen:['wait','Bekliyor'], devam:['progress','Devam Ediyor'], tamamlanan:['done','Tamamlandı'], iptal:['cancel','İptal Edildi'], garanti:['warranty','Garanti']};
+  var st = statusMap[tabKey];
+  return '' +
+  '<div class="list-card">' +
+    '<div class="thumb">'+j.init+'</div>' +
+    '<div class="grow">' +
+      '<div class="name">'+j.name+' — '+j.service+'</div>' +
+      '<div class="meta">📍 '+j.address+' · 📅 '+j.date+' · 🕒 '+j.time+(j.note? ' · '+j.note : '')+'</div>' +
+    '</div>' +
+    '<span class="status-badge '+st[0]+'">'+st[1]+'</span>' +
+    '<div style="flex:none;font-family:\'IBM Plex Mono\',monospace;font-weight:700;min-width:80px;text-align:right;">'+j.price+'</div>' +
+    '<div class="actions">' +
+      '<button class="btn btn-ghost btn-sm" onclick="goto(\'mesajlar\')">Mesaj</button>' +
+      '<button class="btn btn-ghost btn-sm job-go" onclick="showToast(\'Harita açılıyor…\')">Harita</button>' +
+      '<button class="btn btn-primary btn-sm" onclick="openJobDetail(\''+j.id+'\',\''+tabKey+'\')">Detay</button>' +
+    '</div>' +
+  '</div>';
+}
+function renderJobsTab(tab){
+  var list = D.jobs[tab];
+  var wrap = document.getElementById('jobsListWrap');
+  if(!wrap) return;
+  wrap.innerHTML = list.length ? list.map(function(j){ return jobCardHtml(j, tab); }).join('') : emptyState('Bu kategoride iş bulunmuyor');
+}
+function showJobTab(tab){
+  document.querySelectorAll('#jobsSubnav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-jobtab')===tab); });
+  renderJobsTab(tab);
+}
+function openJobDetail(id, tab){
+  var j = D.jobs[tab].filter(function(x){return x.id===id;})[0];
+  if(!j) return;
+  openModal(j.name, '' +
+    '<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">' +
+      '<div><b>Hizmet:</b> '+j.service+'</div>' +
+      '<div><b>Adres:</b> '+j.address+'</div>' +
+      '<div><b>Tarih / Saat:</b> '+j.date+' · '+j.time+'</div>' +
+      '<div><b>Fiyat:</b> '+j.price+'</div>' +
+      (j.note? '<div><b>Not:</b> '+j.note+'</div>':'') +
+    '</div>',
+    '<button class="btn btn-ghost" onclick="closeModal()">Kapat</button><button class="btn btn-primary" onclick="closeModal(); goto(\'mesajlar\');">Mesaj Gönder</button>');
+}
+
+// ---------- Teklifler ----------
+function tplTeklifler(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Teklifler</div><div class="view-sub">'+D.quotes.length+' yeni talep yanıt bekliyor.</div></div></div>' +
+  '<div id="quotesWrap">'+D.quotes.map(quoteCardHtml).join('')+'</div>';
+}
+function quoteCardHtml(q){
+  return '' +
+  '<div class="quote-card" id="quote-'+q.id+'">' +
+    '<div class="quote-top">' +
+      '<div><div style="font-weight:700;font-size:14px;">'+q.name+'</div><div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;max-width:480px;">'+q.desc+'</div></div>' +
+      '<span class="status-badge wait">Yanıt Bekliyor</span>' +
+    '</div>' +
+    '<div class="quote-media"><div class="ph">FOTO</div><div class="ph">FOTO</div><div class="ph" style="background:linear-gradient(135deg,var(--accent),#8A5316);">VİDEO</div></div>' +
+    '<div class="quote-meta-row"><div>📍 Mesafe: <b>'+q.distance+'</b></div><div>⏱ Tahmini Süre: <b>'+q.duration+'</b></div></div>' +
+    '<div class="quote-form">' +
+      '<div class="field"><label>Teklif Fiyatı (TL)</label><input type="number" placeholder="örn. 450" id="price-'+q.id+'"></div>' +
+      '<div class="field grow2"><label>Not Ekle</label><input type="text" placeholder="Müşteriye kısa not…" id="note-'+q.id+'"></div>' +
+      '<button class="btn btn-primary" onclick="sendQuote(\''+q.id+'\')">Gönder</button>' +
+    '</div>' +
+  '</div>';
+}
+function sendQuote(id){
+  var priceEl = document.getElementById('price-'+id);
+  if(!priceEl.value){ showToast('Lütfen bir fiyat girin'); return; }
+  var card = document.getElementById('quote-'+id);
+  card.style.opacity = '.45';
+  showToast('Teklif gönderildi: '+priceEl.value+' TL');
+  setTimeout(function(){ card.remove(); }, 450);
+}
+
+// ---------- Takvim ----------
+var calDays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+var calDates = [17,18,19,20,21,22,23];
+var calEvents = [
+  [{t:'09:00',l:'Ahmet Yılmaz · Kombi'}],
+  [{t:'10:30',l:'Burak Aksoy · Aydınlatma'},{t:'15:00',l:'Elif Kaya · Tesisat',accent:true}],
+  [{t:'13:00',l:'Naz Yıldırım · Pano'}],
+  [{t:'09:00',l:'Onur Kılıç · Klima'}],
+  [],
+  [{t:'11:00',l:'Sena Demir · Priz',accent:true}],
+  []
+];
+function tplTakvim(){
+  return '' +
+  '<div class="view-header">' +
+    '<div><div class="view-title">Takvim</div><div class="view-sub">17 – 23 Temmuz 2026</div></div>' +
+    '<div class="segment" id="calSegment">' +
+      '<button class="active" data-calview="week" onclick="setCalView(\'week\')">Hafta</button>' +
+      '<button data-calview="day" onclick="setCalView(\'day\')">Gün</button>' +
+      '<button data-calview="month" onclick="setCalView(\'month\')">Ay</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="cal-grid" id="calGrid"></div>';
+}
+function renderCalWeek(){
+  var grid = document.getElementById('calGrid');
+  if(!grid) return;
+  grid.style.gridTemplateColumns = '';
+  grid.innerHTML = calDays.map(function(d,i){
+    var evts = calEvents[i].map(function(e,ei){
+      return '<div class="cal-evt'+(e.accent?' accent':'')+'" draggable="true" data-day="'+i+'" data-idx="'+ei+'" ondragstart="calDragStart(event)">'+e.t+' — '+e.l+'</div>';
+    }).join('');
+    return '<div class="cal-day" data-day="'+i+'" ondragover="calDragOver(event)" ondragleave="calDragLeave(event)" ondrop="calDrop(event)">' +
+      '<div class="cal-day-head"><span>'+d+' '+calDates[i]+'</span>'+(i===0?'<span class="today">Bugün</span>':'')+'</div>' +
+      evts +
+      '<button class="cal-add" onclick="showToast(\'Yeni randevu ekleniyor…\')">+ Ekle</button>' +
+    '</div>';
+  }).join('');
+}
+var calDragData = null;
+function calDragStart(e){
+  calDragData = {day:+e.target.getAttribute('data-day'), idx:+e.target.getAttribute('data-idx')};
+  e.dataTransfer.effectAllowed = 'move';
+}
+function calDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('drop-hover'); }
+function calDragLeave(e){ e.currentTarget.classList.remove('drop-hover'); }
+function calDrop(e){
+  e.preventDefault();
+  document.querySelectorAll('.cal-day').forEach(function(d){ d.classList.remove('drop-hover'); });
+  if(!calDragData) return;
+  var targetDay = +e.currentTarget.getAttribute('data-day');
+  var ev = calEvents[calDragData.day].splice(calDragData.idx,1)[0];
+  calEvents[targetDay].push(ev);
+  calDragData = null;
+  renderCalWeek();
+  showToast('Randevu taşındı: '+calDays[targetDay]);
+}
+function setCalView(v){
+  document.querySelectorAll('#calSegment button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-calview')===v); });
+  var grid = document.getElementById('calGrid');
+  if(v==='week'){ renderCalWeek(); return; }
+  if(v==='day'){
+    grid.style.gridTemplateColumns = '1fr';
+    var evts = calEvents[0].map(function(e){ return '<div class="cal-evt">'+e.t+' — '+e.l+'</div>'; }).join('') || '<div style="font-size:12px;color:var(--ink-faint);padding:8px 0;">Bugün için randevu yok.</div>';
+    grid.innerHTML = '<div class="cal-day" style="min-height:320px;"><div class="cal-day-head"><span>'+calDays[0]+' '+calDates[0]+' Temmuz</span><span class="today">Bugün</span></div>'+evts+'<button class="cal-add" onclick="showToast(\'Yeni randevu ekleniyor…\')">+ Ekle</button></div>';
+    return;
+  }
+  grid.style.gridTemplateColumns = 'repeat(7,1fr)';
+  var cells = '';
+  var busy = [3,5,9,14,17,22,27];
+  for(var d=1; d<=30; d++){
+    cells += '<div class="cal-day" style="min-height:74px;padding:6px;"><div class="cal-day-head" style="font-size:10px;">'+d+(d===17?' <span class="today" style="padding:0 5px;">•</span>':'')+'</div>'+(busy.indexOf(d)>-1?'<div class="cal-evt" style="font-size:9.5px;padding:3px 5px;">İş var</div>':'')+'</div>';
+  }
+  grid.innerHTML = cells;
+}
+
+// ---------- Mesajlar ----------
+var chatMessages = {
+  m1:[{who:'in',text:'Merhaba, yarın müsait misiniz?'},{who:'out',text:'Merhaba Ahmet Bey, yarın 09:00 uygun.'},{who:'in',text:'Yarın saat kaçta gelirsiniz?'}],
+  m2:[{who:'in',text:'Elektrik işi harika oldu, teşekkürler!'},{who:'out',text:'Rica ederim, iyi günler dileriz 🙏'},{who:'in',text:'Teşekkürler, harika oldu 🙏'}],
+  m3:[{who:'in',text:'Priz kısmının fotoğrafını gönderiyorum.'},{who:'chip',text:'📷 Fotoğraf gönderildi'},{who:'in',text:'Fotoğrafı gönderdim, bakar mısınız?'}],
+  m4:[{who:'chip',text:'📍 Konum paylaşıldı'},{who:'in',text:'Konumumu paylaşıyorum.'}],
+  m5:[{who:'chip',text:'🎤 Sesli mesaj — 0:24'},{who:'in',text:'Ses kaydını dinledim, tamam.'}]
+};
+function tplMesajlar(){
+  var list = D.conversations.map(function(c,i){
+    return '<div class="conv-item'+(i===0?' active':'')+'" data-conv="'+c.id+'" onclick="openConv(\''+c.id+'\')">' +
+      '<div class="customer-avatar">'+c.init+'</div>' +
+      '<div class="grow"><div class="name">'+c.name+'</div><div class="last">'+c.last+'</div></div>' +
+      '<div class="time">'+c.time+'</div>' +
+    '</div>';
+  }).join('');
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Mesajlar</div><div class="view-sub">Müşterilerinle tek ekrandan iletişim kur.</div></div></div>' +
+  '<div class="msg-shell"><div class="conv-list" id="convList">'+list+'</div><div class="chat-window" id="chatWindow"></div></div>';
+}
+function openConv(id){
+  document.querySelectorAll('#convList .conv-item').forEach(function(c){ c.classList.toggle('active', c.getAttribute('data-conv')===id); });
+  var c = D.conversations.filter(function(x){return x.id===id;})[0];
+  var msgs = chatMessages[id] || [];
+  var win = document.getElementById('chatWindow');
+  win.innerHTML = '' +
+    '<div class="chat-head"><div class="customer-avatar" style="margin:0;width:36px;height:36px;font-size:12px;">'+c.init+'</div><div><div style="font-weight:700;font-size:13px;">'+c.name+'</div><div style="font-size:11px;color:var(--ink-faint);">Çevrimiçi</div></div></div>' +
+    '<div class="chat-body" id="chatBody">'+msgs.map(function(m){ return '<div class="bubble '+(m.who==='chip'?'chip-msg':m.who)+'">'+m.text+'</div>'; }).join('')+'</div>' +
+    '<div class="chat-foot">' +
+      '<div class="chat-tools">' +
+        '<button title="Fotoğraf" onclick="sendChatChip(\'📷 Fotoğraf gönderildi\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11" r="1.6"/><path d="M4.5 16 9 12l3 2.5 3-3L19.5 15"/></svg></button>' +
+        '<button title="Video" onclick="sendChatChip(\'🎬 Video gönderildi\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5 21 8v8l-5.5-2.5"/></svg></button>' +
+        '<button title="PDF" onclick="sendChatChip(\'📄 PDF gönderildi\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3.5h9l3 3v14H6Z"/><path d="M8.5 12h7M8.5 15.5h5"/></svg></button>' +
+        '<button title="Konum" onclick="sendChatChip(\'📍 Konum paylaşıldı\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg></button>' +
+        '<button title="Ses Kaydı" onclick="sendChatChip(\'🎤 Sesli mesaj gönderildi\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/></svg></button>' +
+      '</div>' +
+      '<div class="chat-input-row">' +
+        '<input type="text" id="chatInput" placeholder="Mesaj yaz…" onkeydown="if(event.key===\'Enter\') sendChatText()">' +
+        '<button class="chat-send" onclick="sendChatText()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:16px;height:16px;"><path d="M4.5 12h15M13 6l6 6-6 6"/></svg></button>' +
+      '</div>' +
+    '</div>';
+  var body = document.getElementById('chatBody');
+  body.scrollTop = body.scrollHeight;
+}
+function sendChatText(){
+  var input = document.getElementById('chatInput');
+  if(!input.value.trim()) return;
+  var body = document.getElementById('chatBody');
+  body.insertAdjacentHTML('beforeend', '<div class="bubble out">'+input.value+'</div>');
+  input.value = '';
+  body.scrollTop = body.scrollHeight;
+}
+function sendChatChip(label){
+  var body = document.getElementById('chatBody');
+  body.insertAdjacentHTML('beforeend', '<div class="bubble chip-msg">'+label+'</div>');
+  body.scrollTop = body.scrollHeight;
+  showToast('Gönderildi');
+}
+
+// ---------- Müşteriler ----------
+function tplMusteriler(){
+  return '<div class="view-header"><div><div class="view-title">Müşteriler</div><div class="view-sub">'+D.customers.length+' geçmiş müşteri</div></div></div>' +
+  '<div class="card-grid">'+D.customers.map(customerCardHtml).join('')+'</div>';
+}
+function customerCardHtml(c){
+  return '' +
+  '<div class="customer-card" onclick="openCustomer(\''+c.id+'\')">' +
+    '<div class="customer-avatar">'+c.init+'</div>' +
+    '<div class="customer-name">'+c.name+'</div>' +
+    '<div class="customer-stats"><div>Toplam İş<b>'+c.jobs+'</b></div><div>Son Hizmet<b style="font-size:11.5px;">'+c.last+'</b></div><div>Puan<b>'+c.rating+'</b></div></div>' +
+  '</div>';
+}
+function openCustomer(id){
+  var c = D.customers.filter(function(x){return x.id===id;})[0];
+  openModal(c.name, '' +
+    '<div style="font-size:13px;line-height:1.7;">' +
+      '<div><b>Toplam İş:</b> '+c.jobs+'</div>' +
+      '<div><b>Son Hizmet Tarihi:</b> '+c.last+'</div>' +
+      '<div><b>Ortalama Puan:</b> '+c.rating+'</div>' +
+      '<div style="margin-top:10px;"><b>Notlar</b><textarea id="custNote" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:9px;font-family:inherit;font-size:12.5px;min-height:70px;background:var(--bg);color:var(--ink);" placeholder="Müşteri hakkında not ekle…">'+(c.note||'')+'</textarea></div>' +
+    '</div>',
+    '<button class="btn btn-ghost" onclick="closeModal()">Kapat</button><button class="btn btn-primary" onclick="saveCustomerNote(\''+c.id+'\')">Kaydet</button>');
+}
+function saveCustomerNote(id){
+  var c = D.customers.filter(function(x){return x.id===id;})[0];
+  c.note = document.getElementById('custNote').value;
+  closeModal();
+  showToast('Not kaydedildi');
+}
+
+// ---------- Çalışanlar ----------
+function tplCalisanlar(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Çalışanlar</div><div class="view-sub">Ekibindeki kalfa ve çıraklar.</div></div>' +
+  '<button class="btn btn-primary" onclick="showToast(\'Çalışan davet formu açılıyor…\')">+ Çalışan Ekle</button></div>' +
+  '<div class="card-grid">'+D.employees.map(function(e){
+    return '<div class="customer-card" style="cursor:default;">' +
+      '<div class="customer-avatar">'+e.init+'</div>' +
+      '<div class="customer-name">'+e.name+'</div>' +
+      '<div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">'+e.role+'</div>' +
+      '<div class="customer-stats"><div>Tamamlanan<b>'+e.jobs+'</b></div><div>Durum<b style="font-size:11.5px;">'+e.status+'</b></div></div>' +
+    '</div>';
+  }).join('')+'</div>';
+}
+
+// ---------- Galeri ----------
+function tplGaleri(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Galeri</div><div class="view-sub">Öncesi / sonrası iş fotoğrafların.</div></div>' +
+  '<button class="btn btn-primary" onclick="showToast(\'Fotoğraf yükleme penceresi açılıyor…\')">+ Fotoğraf Ekle</button></div>' +
+  '<div class="gallery-grid">'+D.gallery.map(function(g){
+    return '<div class="gallery-pair"><div class="gallery-imgs"><div class="ph before">ÖNCESİ</div><div class="ph after">SONRASI</div></div><div class="gallery-info"><div class="name">'+g.name+'</div><div class="meta">'+g.meta+'</div></div></div>';
+  }).join('')+'</div>';
+}
+
+// ---------- Değerlendirmeler ----------
+function tplDegerlendirmeler(){
+  return '<div class="view-header"><div><div class="view-title">Değerlendirmeler</div><div class="view-sub">Ortalama 4.9 puan · '+D.reviews.length+' değerlendirme gösteriliyor</div></div></div>' +
+  '<div id="reviewsWrap">'+D.reviews.map(reviewCardHtml).join('')+'</div>';
+}
+function reviewCardHtml(r){
+  var stars = '★★★★★'.slice(0,r.stars) + '☆☆☆☆☆'.slice(0, 5-r.stars);
+  return '' +
+  '<div class="review-card" id="review-'+r.id+'">' +
+    '<div class="review-top">' +
+      '<div style="display:flex;gap:10px;align-items:center;"><div class="customer-avatar" style="margin:0;width:38px;height:38px;font-size:12.5px;">'+r.init+'</div><div><div style="font-weight:700;font-size:13px;">'+r.name+'</div><div style="font-size:11px;color:var(--ink-faint);">'+r.date+'</div></div></div>' +
+      '<div class="stars">'+stars+'</div>' +
+    '</div>' +
+    '<div class="review-text">'+r.text+'</div>' +
+    '<div class="reply-shown'+(r.reply?' show':'')+'" id="replyShown-'+r.id+'"><b>Yanıtınız:</b> '+(r.reply||'')+'</div>' +
+    '<div class="review-actions"><button class="btn btn-ghost btn-sm" onclick="toggleReplyBox(\''+r.id+'\')">'+(r.reply?'Yanıtı Düzenle':'Yanıtla')+'</button></div>' +
+    '<div class="reply-box" id="replyBox-'+r.id+'"><textarea id="replyInput-'+r.id+'" placeholder="Müşteriye teşekkür et veya açıklama yap…">'+(r.reply||'')+'</textarea><button class="btn btn-primary btn-sm" onclick="submitReply(\''+r.id+'\')">Gönder</button></div>' +
+  '</div>';
+}
+function toggleReplyBox(id){ document.getElementById('replyBox-'+id).classList.toggle('show'); }
+function submitReply(id){
+  var val = document.getElementById('replyInput-'+id).value.trim();
+  if(!val){ showToast('Yanıt boş olamaz'); return; }
+  var r = D.reviews.filter(function(x){return x.id===id;})[0];
+  r.reply = val;
+  var shown = document.getElementById('replyShown-'+id);
+  shown.classList.add('show');
+  shown.innerHTML = '<b>Yanıtınız:</b> '+val;
+  document.getElementById('replyBox-'+id).classList.remove('show');
+  showToast('Yanıt gönderildi');
+}
+
+// ---------- Ödemeler (Finans) ----------
+function tplOdemeler(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Ödemeler</div><div class="view-sub">Kazancını ve ödeme durumunu takip et.</div></div></div>' +
+  '<div class="stat-mini-row">' +
+    '<div class="stat-mini"><div class="l">Toplam Kazanç</div><div class="v">128.450 TL</div></div>' +
+    '<div class="stat-mini"><div class="l">Bekleyen Ödeme</div><div class="v">620 TL</div></div>' +
+    '<div class="stat-mini"><div class="l">Platform Komisyonu</div><div class="v">%8</div></div>' +
+    '<div class="stat-mini"><div class="l">Bu Ay Net</div><div class="v">14.230 TL</div></div>' +
+  '</div>' +
+  '<div class="panel" style="margin-bottom:16px;">' +
+    '<div class="panel-head"><div><div class="panel-title">IBAN Bilgileri</div><div class="panel-sub">Ödemeleriniz bu hesaba aktarılır</div></div><button class="btn btn-ghost btn-sm" onclick="showToast(\'IBAN düzenleme formu açılıyor…\')">Düzenle</button></div>' +
+    '<div style="padding:16px 20px 20px;"><div class="iban-box"><span>TR12 3456 7890 0001 2345 6789 01</span><span style="font-family:\'Inter\';font-size:11.5px;font-weight:600;color:var(--ink-faint);">Mehmet Usta — Ziraat Bankası</span></div></div>' +
+  '</div>' +
+  '<div class="panel"><div class="panel-head"><div><div class="panel-title">Ödeme Geçmişi</div></div></div>' +
+  '<div style="padding:6px 20px 18px;overflow-x:auto;"><table class="data-table"><thead><tr><th>Tarih</th><th>Açıklama</th><th>Tutar</th><th>Durum</th></tr></thead><tbody>' +
+    D.payments.map(function(p){ return '<tr><td>'+p.date+'</td><td>'+p.desc+'</td><td class="mono">'+p.amount+'</td><td><span class="status-badge '+(p.status==='Tamamlandı'?'done':'wait')+'">'+p.status+'</span></td></tr>'; }).join('') +
+  '</tbody></table></div></div>';
+}
+
+// ---------- Faturalar ----------
+function tplFaturalar(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Faturalar</div><div class="view-sub">Kestiğin faturaları görüntüle ve indir.</div></div>' +
+  '<button class="btn btn-primary" onclick="showToast(\'Yeni fatura formu açılıyor…\')">+ Fatura Oluştur</button></div>' +
+  '<div class="panel"><div style="padding:6px 20px 18px;overflow-x:auto;"><table class="data-table"><thead><tr><th>Fatura No</th><th>Tarih</th><th>Müşteri</th><th>Tutar</th><th>Durum</th><th></th></tr></thead><tbody>' +
+    D.invoices.map(function(i){ return '<tr><td class="mono">'+i.id+'</td><td>'+i.date+'</td><td>'+i.customer+'</td><td class="mono">'+i.amount+'</td><td><span class="status-badge '+(i.status==='Ödendi'?'done':'wait')+'">'+i.status+'</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast(\'Fatura indiriliyor…\')">İndir</button></td></tr>'; }).join('') +
+  '</tbody></table></div></div>';
+}
+
+// ---------- Raporlar ----------
+function tplRaporlar(){
+  var cats = [['Elektrik',38],['Klima',27],['Kombi / Tesisat',22],['Aydınlatma',13]];
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Raporlar</div><div class="view-sub">İşletmenin performansını derinlemesine incele.</div></div></div>' +
+  '<div class="stat-mini-row">' +
+    '<div class="stat-mini"><div class="l">Teklif Dönüşüm Oranı</div><div class="v">%58</div><div class="progress-track"><div class="progress-fill" style="width:58%;"></div></div></div>' +
+    '<div class="stat-mini"><div class="l">Müşteri Sadakati</div><div class="v">%42</div><div class="progress-track"><div class="progress-fill" style="width:42%;"></div></div></div>' +
+    '<div class="stat-mini"><div class="l">Ort. Yanıt Süresi</div><div class="v">4 dk</div></div>' +
+    '<div class="stat-mini"><div class="l">İptal Oranı</div><div class="v">%2</div></div>' +
+  '</div>' +
+  '<div class="panel" style="margin-bottom:16px;"><div class="panel-head"><div><div class="panel-title">Hizmet Kategorisi Dağılımı</div><div class="panel-sub">Son 30 gün</div></div></div>' +
+  '<div style="padding:10px 20px 20px;display:flex;flex-direction:column;gap:12px;">' +
+    cats.map(function(r){ return '<div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px;"><span>'+r[0]+'</span><span>%'+r[1]+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+r[1]+'%;"></div></div></div>'; }).join('') +
+  '</div></div>' +
+  '<div class="panel"><div class="panel-head"><div><div class="panel-title">Bölgesel Talep Yoğunluğu</div><div class="panel-sub">En çok iş aldığın ilçeler</div></div></div>' +
+  '<div style="padding:6px 20px 18px;overflow-x:auto;"><table class="data-table"><thead><tr><th>İlçe</th><th>İş Sayısı</th><th>Ort. Fiyat</th></tr></thead><tbody>' +
+    '<tr><td>Kadıköy</td><td>214</td><td class="mono">620 TL</td></tr>' +
+    '<tr><td>Üsküdar</td><td>168</td><td class="mono">540 TL</td></tr>' +
+    '<tr><td>Beşiktaş</td><td>121</td><td class="mono">710 TL</td></tr>' +
+    '<tr><td>Ataşehir</td><td>96</td><td class="mono">580 TL</td></tr>' +
+  '</tbody></table></div></div>';
+}
+
+// ---------- AI Asistan (full page) ----------
+function tplAi(){
+  var cards = [
+    ['📅','Günlük İş Önerileri','Bugün için 3 yeni iş öneriliyor: Kadıköy bölgesinde klima bakımı talebi yüksek.'],
+    ['🕒','Boş Saat Doldurma','Saat 14:00 boş görünüyor. Yakınındaki 4 müşteriye otomatik teklif gönderebilirsin.'],
+    ['💰','Gelir Analizi','Bu ay kazancın geçen aya göre %12 arttı; en çok Elektrik kategorisinden kazandın.'],
+    ['📈','Performans Analizi','Teklif dönüşüm oranın %58 — sektör ortalamasının üzerinde.'],
+    ['⚡','Yanıt Süresi Analizi','Ortalama 4 dakikada yanıt veriyorsun, bu seni bölgende ilk %10\u2019a sokuyor.'],
+    ['📍','Bölgesel Talep','Kadıköy ve Üsküdar\u2019da klima talebi bu hafta %18 arttı.'],
+    ['✨','Profil Geliştirme','Profil fotoğrafını güncellemen teklif kabul oranını artırabilir.'],
+    ['💬','Otomatik Yanıt Önerisi','Sık sorulan "ne zaman gelirsiniz" sorusuna otomatik yanıt şablonu oluşturabilirim.']
+  ];
+  return '' +
+  '<div class="view-header"><div><div class="view-title">AI Asistan</div><div class="view-sub">İşini büyütmen için kişisel öneriler.</div></div></div>' +
+  '<div class="ai-page-grid">' +
+    '<div>' + cards.map(function(c){
+      return '<div class="coach-card-lt"><div class="ci-top"><div class="ci-icon" style="font-size:16px;">'+c[0]+'</div><div class="ci-title">'+c[1]+'</div></div><div class="ci-text">'+c[2]+'</div></div>';
+    }).join('') + '</div>' +
+    '<div><div class="coach-card-lt" style="background:var(--primary-dark);color:#EAF1EC;border-color:var(--primary-dark);">' +
+      '<div class="ci-top"><div class="ci-icon" style="background:var(--accent);color:#2A1602;">🤖</div><div class="ci-title" style="color:#fff;">Bana bir şey sor</div></div>' +
+      '<div class="ai-ask-page" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);">' +
+        '<input type="text" id="aiPageInput" placeholder="Bu ay neden kazancım düştü?" style="color:#EAF1EC;" onkeydown="if(event.key===\'Enter\') askAiPage()">' +
+        '<button class="btn btn-accent btn-sm" onclick="askAiPage()">Sor</button>' +
+      '</div>' +
+      '<div id="aiPageAnswer" style="font-size:12.5px;color:#DCEBE1;margin-top:12px;line-height:1.55;"></div>' +
+    '</div></div>' +
+  '</div>';
+}
+function askAiPage(){
+  var input = document.getElementById('aiPageInput');
+  if(!input.value.trim()) return;
+  document.getElementById('aiPageAnswer').textContent = 'Analiz ediliyor… Genelde bu tür dalgalanmalar hafta sonu taleplerindeki düşüşten kaynaklanıyor. Cumartesi saatlerini açman gelirini dengeleyebilir.';
+  input.value = '';
+}
+
+// ---------- Firma Profili ----------
+function tplFirma(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Firma Profili</div><div class="view-sub">Müşterilerin gördüğü profilini düzenle.</div></div>' +
+  '<button class="btn btn-primary" onclick="showToast(\'Profil kaydedildi\')">Kaydet</button></div>' +
+
+  '<div class="form-section"><h3>Görseller</h3><div class="hint">Logo ve kapak fotoğrafı profilinin ilk izlenimini oluşturur.</div>' +
+    '<div style="display:flex;gap:16px;flex-wrap:wrap;">' +
+      '<div><div style="width:88px;height:88px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">LOGO</div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="showToast(\'Logo yükleniyor…\')">Değiştir</button></div>' +
+      '<div style="flex:1;min-width:220px;"><div style="height:88px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:#EAF1EC;font-size:12px;font-weight:700;">KAPAK FOTOĞRAFI</div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="showToast(\'Kapak fotoğrafı yükleniyor…\')">Değiştir</button></div>' +
+    '</div></div>' +
+
+  '<div class="form-section"><h3>Firma Bilgileri</h3><div class="form-grid">' +
+    '<div class="field"><label>Firma Adı</label><input type="text" value="ZANAAT Elektrik &amp; Klima"></div>' +
+    '<div class="field"><label>Yetkili Kişi</label><input type="text" value="Mehmet Usta"></div>' +
+    '<div class="field"><label>Kuruluş Yılı</label><input type="number" value="2014"></div>' +
+    '<div class="field"><label>Deneyim (Yıl)</label><input type="number" value="12"></div>' +
+  '</div><div class="field" style="margin-top:12px;"><label>Firma Açıklaması</label><textarea>İstanbul genelinde elektrik, klima ve kombi tesisatı üzerine 12 yıllık deneyime sahip usta ekibiz.</textarea></div></div>' +
+
+  '<div class="form-section"><h3>Uzmanlık Alanları</h3><div class="tag-row">' +
+    ['Elektrik','Klima','Kombi / Tesisat','Aydınlatma','Beyaz Eşya','Boya / Badana'].map(function(t,i){
+      return '<button type="button" class="tag-pick'+(i<3?' on':'')+'" onclick="this.classList.toggle(\'on\')">'+t+'</button>';
+    }).join('') +
+  '</div></div>' +
+
+  '<div class="form-section"><h3>Hizmet Bölgesi</h3><div class="form-grid">' +
+    '<div class="field"><label>Hizmet Verilen Şehirler</label><input type="text" value="İstanbul"></div>' +
+    '<div class="field"><label>Hizmet Verilen İlçeler</label><input type="text" value="Kadıköy, Üsküdar, Beşiktaş, Ataşehir"></div>' +
+  '</div></div>' +
+
+  '<div class="form-section"><h3>İletişim &amp; Çalışma Saatleri</h3><div class="form-grid cols-3">' +
+    '<div class="field"><label>Telefon</label><input type="text" value="0532 123 45 67"></div>' +
+    '<div class="field"><label>WhatsApp</label><input type="text" value="0532 123 45 67"></div>' +
+    '<div class="field"><label>E-posta</label><input type="email" value="mehmet@zanaat.com"></div>' +
+    '<div class="field"><label>Web Sitesi</label><input type="text" value="www.zanaatusta.com"></div>' +
+    '<div class="field"><label>Çalışma Saatleri</label><input type="text" value="Pzt–Cmt 08:00–19:00"></div>' +
+    '<div class="field"><label>Sosyal Medya</label><input type="text" value="instagram.com/zanaatusta"></div>' +
+  '</div></div>' +
+
+  '<div class="form-section"><h3>Vergi Bilgileri</h3><div class="form-grid">' +
+    '<div class="field"><label>Vergi Dairesi</label><input type="text" value="Kadıköy V.D."></div>' +
+    '<div class="field"><label>Vergi No</label><input type="text" value="1234567890"></div>' +
+  '</div></div>' +
+
+  '<div class="form-section"><h3>Belgeler &amp; Sertifikalar</h3>' +
+    '<div class="doc-row"><div class="di">📄</div><div class="grow">Usta Yeterlilik Belgesi<small>Onaylandı · 2023</small></div><button class="btn btn-ghost btn-sm" onclick="showToast(\'Belge görüntüleniyor…\')">Gör</button></div>' +
+    '<div class="doc-row"><div class="di">📄</div><div class="grow">Vergi Levhası<small>Onaylandı · 2024</small></div><button class="btn btn-ghost btn-sm" onclick="showToast(\'Belge görüntüleniyor…\')">Gör</button></div>' +
+    '<div class="doc-row"><div class="di">📄</div><div class="grow">İSG Sertifikası<small>Onaylandı · 2022</small></div><button class="btn btn-ghost btn-sm" onclick="showToast(\'Belge görüntüleniyor…\')">Gör</button></div>' +
+    '<button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="showToast(\'Belge yükleniyor…\')">+ Belge Yükle</button>' +
+  '</div>' +
+
+  '<div class="form-section"><h3>Galeri Önizleme</h3><div class="gallery-grid">' +
+    D.gallery.slice(0,3).map(function(g){ return '<div class="gallery-pair"><div class="gallery-imgs"><div class="ph before">ÖNCESİ</div><div class="ph after">SONRASI</div></div><div class="gallery-info"><div class="name">'+g.name+'</div><div class="meta">'+g.meta+'</div></div></div>'; }).join('') +
+  '</div></div>';
+}
+
+// ---------- Ayarlar ----------
+function tplAyarlar(){
+  return '' +
+  '<div class="view-header"><div><div class="view-title">Ayarlar</div><div class="view-sub">Hesap ve güvenlik tercihlerini yönet.</div></div></div>' +
+
+  '<div class="form-section"><h3>Profil Bilgileri</h3><div class="form-grid">' +
+    '<div class="field"><label>Ad Soyad</label><input type="text" value="Mehmet Usta"></div>' +
+    '<div class="field"><label>Kullanıcı Adı</label><input type="text" value="mehmetusta"></div>' +
+  '</div><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="showToast(\'Profil güncellendi\')">Kaydet</button></div>' +
+
+  '<div class="form-section"><h3>Hesap</h3><div class="form-grid">' +
+    '<div class="field"><label>E-posta</label><input type="email" value="mehmet@zanaat.com"><button class="btn btn-ghost btn-sm" style="margin-top:6px;width:fit-content;" onclick="showToast(\'E-posta değiştirme kodu gönderildi\')">E-postayı Değiştir</button></div>' +
+    '<div class="field"><label>Telefon</label><input type="text" value="0532 123 45 67"><button class="btn btn-ghost btn-sm" style="margin-top:6px;width:fit-content;" onclick="showToast(\'Telefon değiştirme kodu gönderildi\')">Telefonu Değiştir</button></div>' +
+  '</div></div>' +
+
+  '<div class="form-section"><h3>Şifre</h3><div class="form-grid">' +
+    '<div class="field"><label>Mevcut Şifre</label><input type="password" placeholder="••••••••"></div>' +
+    '<div class="field"><label>Yeni Şifre</label><input type="password" placeholder="••••••••"></div>' +
+  '</div><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="showToast(\'Şifre güncellendi\')">Şifreyi Değiştir</button></div>' +
+
+  '<div class="form-section"><h3>Bildirim Ayarları</h3>' +
+    '<div class="toggle-row"><div><div class="t-label">Yeni İş Talepleri</div><div class="t-sub">Yeni teklif geldiğinde bildirim al</div></div><label class="switch"><input type="checkbox" checked><span class="track"></span></label></div>' +
+    '<div class="toggle-row"><div><div class="t-label">Mesajlar</div><div class="t-sub">Yeni mesaj geldiğinde bildirim al</div></div><label class="switch"><input type="checkbox" checked><span class="track"></span></label></div>' +
+    '<div class="toggle-row"><div><div class="t-label">Ödeme Bildirimleri</div><div class="t-sub">Ödeme alındığında bildirim al</div></div><label class="switch"><input type="checkbox" checked><span class="track"></span></label></div>' +
+    '<div class="toggle-row"><div><div class="t-label">Pazarlama E-postaları</div><div class="t-sub">Kampanya ve duyurular</div></div><label class="switch"><input type="checkbox"><span class="track"></span></label></div>' +
+  '</div>' +
+
+  '<div class="form-section"><h3>Güvenlik</h3>' +
+    '<div class="toggle-row"><div><div class="t-label">İki Adımlı Doğrulama</div><div class="t-sub">Girişte SMS ile ek doğrulama iste</div></div><label class="switch"><input type="checkbox" onchange="showToast(this.checked?\'İki adımlı doğrulama açıldı\':\'İki adımlı doğrulama kapatıldı\')"><span class="track"></span></label></div>' +
+  '</div>' +
+
+  '<div class="form-section"><h3>Tercihler</h3><div class="form-grid">' +
+    '<div class="field"><label>Dil</label><select><option>Türkçe</option><option>English</option></select></div>' +
+    '<div class="field"><label>Tema</label><div class="segment" style="width:fit-content;"><button class="active" id="lightSegBtn" onclick="applyTheme(\'light\'); setThemeSeg(\'light\');">Açık</button><button id="darkSegBtn" onclick="applyTheme(\'dark\'); setThemeSeg(\'dark\');">Koyu</button></div></div>' +
+  '</div></div>' +
+
+  '<div class="form-section"><h3 style="color:var(--danger);">Tehlikeli Bölge</h3>' +
+    '<div class="toggle-row" style="border:0;"><div><div class="t-label">Hesabı Dondur</div><div class="t-sub">Profilin geçici olarak gizlenir, işler duraklatılır</div></div>' +
+    '<button class="btn btn-ghost btn-sm" onclick="confirmDialog(\'Hesabı Dondur\',\'Hesabını dondurmak istediğine emin misin? Bu süre boyunca yeni iş talebi alamazsın.\',\'Dondur\', function(){ showToast(\'Hesap donduruldu\'); }, true)">Dondur</button></div>' +
+    '<button class="btn btn-danger btn-sm" style="margin-top:12px;" onclick="document.getElementById(\'logoutBtn\').click()">Çıkış Yap</button>' +
+  '</div>';
+}
+function setThemeSeg(mode){
+  var l = document.getElementById('lightSegBtn'), d = document.getElementById('darkSegBtn');
+  if(l && d){ l.classList.toggle('active', mode==='light'); d.classList.toggle('active', mode==='dark'); }
+}
+
+// ---------- Dispatcher ----------
+function renderView(key){
+  var tpl;
+  switch(key){
+    case 'isler': tpl = tplIsler(); break;
+    case 'teklifler': tpl = tplTeklifler(); break;
+    case 'takvim': tpl = tplTakvim(); break;
+    case 'mesajlar': tpl = tplMesajlar(); break;
+    case 'musteriler': tpl = tplMusteriler(); break;
+    case 'calisanlar': tpl = tplCalisanlar(); break;
+    case 'galeri': tpl = tplGaleri(); break;
+    case 'degerlendirmeler': tpl = tplDegerlendirmeler(); break;
+    case 'odemeler': tpl = tplOdemeler(); break;
+    case 'faturalar': tpl = tplFaturalar(); break;
+    case 'raporlar': tpl = tplRaporlar(); break;
+    case 'ai': tpl = tplAi(); break;
+    case 'firma': tpl = tplFirma(); break;
+    case 'ayarlar': tpl = tplAyarlar(); break;
+    default: tpl = '<div class="empty-state">Sayfa bulunamadı</div>';
+  }
+  viewContainer.innerHTML = tpl;
+  if(key === 'isler'){ renderJobsTab('bekleyen'); }
+  else if(key === 'takvim'){ renderCalWeek(); }
+  else if(key === 'mesajlar'){ openConv(D.conversations[0].id); }
+  else if(key === 'ayarlar'){ setThemeSeg(document.documentElement.getAttribute('data-theme') || 'light'); }
+}
+
+</script>
+
+</body>
+</html>
